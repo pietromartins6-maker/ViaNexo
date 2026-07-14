@@ -1,0 +1,1417 @@
+<!DOCTYPE html> <html lang="pt-BR"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>ViaNexo | Plataforma de Simulação Logística Ferroviária</title> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> <style> /* ==================== VARIÁVEIS ==================== */ :root { --background: #071014; --background-2: #09171C; --surface: #0E1A1F; --surface-2: #13242A; --surface-3: #183038; --surface-4: #1E3C45; --primary: #1F7A73; --primary-light: #63D6AA; --gold: #D9B46B; --warning: #E6B450; --danger: #D86B6B; --success: #63D6AA; --info: #6CA8D9; --text: #EDF8F6; --muted: #A9BBBD; --muted-2: #71878B; --border: rgba(255, 255, 255, 0.12); --border-2: rgba(255, 255, 255, 0.22); --shadow: rgba(0, 0, 0, 0.35); --radius-sm: 12px; --radius-md: 18px; --radius-lg: 26px; --radius-xl: 34px; --sidebar-expanded: 292px; --sidebar-collapsed: 86px; } /* ==================== RESET ==================== */ * { margin: 0; padding: 0; box-sizing: border-box; } html { scroll-behavior: smooth; } body { min-height: 100vh; background: radial-gradient(circle at 10% 6%, rgba(99, 214, 170, 0.18), transparent 30rem), radial-gradient(circle at 86% 10%, rgba(217, 180, 107, 0.12), transparent 25rem), linear-gradient(135deg, var(--background), #05090B 55%, #071217); color: var(--text); font-family: Inter, "IBM Plex Sans", Arial, sans-serif; overflow-x: hidden; line-height: 1.5; } button, input, select, textarea { font-family: inherit; } button { cursor: pointer; } a { color: inherit; text-decoration: none; } canvas { max-width: 100%; } ::selection { background: rgba(99, 214, 170, 0.30); color: var(--text); } :focus-visible { outline: 3px solid rgba(99, 214, 170, 0.65); outline-offset: 3px; } /* ==================== BASE ==================== */ .screen { display: none; min-height: 100vh; } .screen.active { display: block; animation: fadeIn 0.28s ease both; } @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } .container { width: min(1640px, calc(100% - 36px)); margin: 0 auto; } .muted { color: var(--muted); } .small { font-size: 0.84rem; } .divider { height: 1px; background: var(--border); margin: 18px 0; } .badge { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.045); color: var(--muted); font-size: 0.76rem; font-weight: 850; white-space: nowrap; } .badge.success { color: var(--success); border-color: rgba(99, 214, 170, 0.34); background: rgba(99, 214, 170, 0.09); } .badge.warning { color: var(--warning); border-color: rgba(230, 180, 80, 0.32); background: rgba(230, 180, 80, 0.09); } .badge.danger { color: var(--danger); border-color: rgba(216, 107, 107, 0.32); background: rgba(216, 107, 107, 0.09); } .btn { min-height: 44px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255, 255, 255, 0.055); color: var(--text); padding: 11px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 850; transition: 0.22s ease; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); } .btn:hover { transform: translateY(-2px); border-color: rgba(99, 214, 170, 0.42); background: rgba(99, 214, 170, 0.10); } .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-color: rgba(99, 214, 170, 0.55); color: #03110F; } .btn-gold { background: linear-gradient(135deg, var(--gold), var(--warning)); border-color: rgba(217, 180, 107, 0.55); color: #171107; } .btn-danger { background: rgba(216, 107, 107, 0.12); border-color: rgba(216, 107, 107, 0.32); color: #FFD6D6; } .section-title { font-size: clamp(1.7rem, 3.2vw, 2.75rem); line-height: 1.04; letter-spacing: -0.055em; } .section-kicker { color: var(--primary-light); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; } .section-description { max-width: 940px; color: var(--muted); margin-top: 10px; } .module-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 22px; } .grid { display: grid; gap: 16px; } .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* ==================== TELA INICIAL PREMIUM ==================== */ .home-screen { position: relative; overflow: hidden; min-height: 100vh; } .home-screen::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(180deg, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(to bottom, black, transparent 90%); pointer-events: none; } .home-screen::after { content: ""; position: absolute; width: 880px; height: 880px; right: -430px; top: 140px; border-radius: 50%; border: 1px solid rgba(99, 214, 170, 0.11); box-shadow: 0 0 0 90px rgba(99, 214, 170, 0.025), 0 0 0 180px rgba(217, 180, 107, 0.018); pointer-events: none; } .home-header { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 18px; position: relative; z-index: 2; } .home-brand { display: flex; align-items: center; gap: 13px; } .brand-mark { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(99,214,170,0.98), rgba(31,122,115,0.88)), radial-gradient(circle at 24% 20%, rgba(255,255,255,0.65), transparent 18px); color: #04110F; font-size: 1.38rem; box-shadow: 0 18px 42px rgba(99,214,170,0.20); flex: 0 0 auto; } .home-brand strong { display: block; font-size: 1.12rem; line-height: 1; letter-spacing: -0.04em; } .home-brand span { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 5px; font-weight: 700; } .home-nav { display: flex; align-items: center; gap: 10px; } .home-layout { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(210px, 0.72fr) minmax(540px, 1.72fr) minmax(320px, 0.96fr); gap: 16px; align-items: stretch; padding: 12px 0 18px; } .home-left, .home-right { display: grid; gap: 14px; align-content: stretch; } .home-card, .home-index-panel, .home-defense-card, .home-terminal, .home-academic-card, .home-flow-card, .home-question-card, .home-method-card { border-radius: 24px; border: 1px solid rgba(99,214,170,0.18); background: linear-gradient(180deg, rgba(31,122,115,0.14), rgba(14,26,31,0.96)), radial-gradient(circle at 50% 0%, rgba(217,180,107,0.09), transparent 22rem); padding: 18px; box-shadow: 0 22px 70px rgba(0,0,0,0.22); position: relative; overflow: hidden; } .home-card::after, .home-index-panel::after, .home-defense-card::after, .home-terminal::after, .home-academic-card::after, .home-flow-card::after, .home-question-card::after, .home-method-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.06), transparent 34%); opacity: 0.18; pointer-events: none; } .home-card { min-height: 122px; display: grid; align-content: start; } .home-card.compact { min-height: 104px; } .home-card i { color: var(--gold); font-size: 1rem; margin-bottom: 10px; } .home-card strong { display: block; font-size: 0.92rem; letter-spacing: -0.02em; } .home-card span { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 6px; } .hero-panel { border-radius: var(--radius-xl); border: 1px solid var(--border); background: linear-gradient(135deg, rgba(19,36,42,0.95), rgba(7,16,20,0.96)), radial-gradient(circle at 82% 10%, rgba(99,214,170,0.18), transparent 26rem), radial-gradient(circle at 12% 86%, rgba(217,180,107,0.12), transparent 28rem); padding: clamp(28px, 4vw, 50px); min-height: 650px; position: relative; overflow: hidden; box-shadow: 0 28px 98px rgba(0,0,0,0.34); display: grid; align-content: space-between; } .hero-panel::before { content: ""; position: absolute; inset: 18px; border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.06); pointer-events: none; } .hero-panel::after { content: ""; position: absolute; right: -150px; bottom: -150px; width: 480px; height: 480px; border-radius: 999px; background: radial-gradient(circle, rgba(217,180,107,0.18), transparent 62%); } .hero-content { position: relative; z-index: 2; } .hero-title { font-size: clamp(2.25rem, 4.9vw, 5.1rem); line-height: 0.94; letter-spacing: -0.08em; margin-top: 20px; max-width: 1050px; } .hero-title span { color: var(--primary-light); } .hero-lead { margin-top: 20px; color: var(--muted); font-size: clamp(0.98rem, 1.25vw, 1.1rem); max-width: 870px; } .hero-strong-phrase { margin-top: 18px; padding: 14px 16px; border: 1px solid rgba(217, 180, 107, 0.24); background: rgba(217, 180, 107, 0.075); border-radius: 18px; color: #F3E6C7; font-weight: 750; max-width: 920px; } .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; } .hero-bottom-strip { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 28px; padding-bottom: 104px; } .strip-card { border: 1px solid var(--border); background: rgba(255,255,255,0.045); border-radius: 18px; padding: 13px; } .strip-card i { color: var(--gold); margin-bottom: 8px; } .strip-card strong { display: block; font-size: 0.82rem; } .strip-card span { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 4px; } .rail-visual { position: absolute; left: 42px; right: 42px; bottom: 30px; height: 94px; opacity: 0.86; z-index: 2; } .rail-line { position: absolute; left: 0; right: 0; bottom: 20px; height: 4px; border-radius: 99px; background: linear-gradient(90deg, transparent, rgba(217,180,107,0.95), rgba(99,214,170,0.85), transparent); } .rail-sleeper { position: absolute; bottom: 7px; width: 16px; height: 30px; border-radius: 4px; background: rgba(255,255,255,0.10); transform: skewX(-18deg); } .train-shape { position: absolute; bottom: 29px; left: 8%; width: 220px; height: 44px; border-radius: 15px 25px 12px 12px; background: linear-gradient(135deg, rgba(99,214,170,0.92), rgba(31,122,115,0.82)); box-shadow: 0 18px 40px rgba(99,214,170,0.13); } .train-shape::before { content: ""; position: absolute; right: 18px; top: 10px; width: 42px; height: 13px; border-radius: 99px; background: rgba(7,16,20,0.45); } .train-shape::after { content: ""; position: absolute; left: 18px; top: 10px; width: 112px; height: 13px; border-radius: 99px; background: rgba(7,16,20,0.28); } .home-defense-card { border-color: rgba(217,180,107,0.24); background: linear-gradient(180deg, rgba(217,180,107,0.10), rgba(14,26,31,0.96)), radial-gradient(circle at 90% 0%, rgba(230,180,80,0.14), transparent 18rem); } .home-card-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 12px; position: relative; z-index: 1; } .home-card-title h3 { font-size: 1rem; letter-spacing: -0.025em; } .home-card-title p { color: var(--muted); font-size: 0.78rem; margin-top: 3px; } .home-icon { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--primary-light); background: rgba(99,214,170,0.095); border: 1px solid rgba(99,214,170,0.16); flex: 0 0 auto; } .home-card-text { color: var(--muted); font-size: 0.86rem; position: relative; z-index: 1; } .index-circle { width: 166px; height: 166px; border-radius: 999px; display: grid; place-items: center; margin: 18px auto; background: conic-gradient(var(--primary-light) calc(var(--score) * 1%), rgba(255,255,255,0.08) 0), radial-gradient(circle, var(--surface) 58%, transparent 59%); position: relative; z-index: 1; } .index-circle::before { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 999px; background: linear-gradient(145deg, var(--surface), #091419); box-shadow: inset 0 0 0 1px var(--border); } .index-circle strong { position: relative; z-index: 1; font-size: 2.55rem; letter-spacing: -0.08em; } .network-visual { position: relative; height: 158px; margin-top: 12px; border-radius: 22px; border: 1px solid var(--border); background: radial-gradient(circle at 20% 35%, rgba(99,214,170,0.18), transparent 75px), radial-gradient(circle at 70% 42%, rgba(217,180,107,0.15), transparent 80px), linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015)); overflow: hidden; z-index: 1; } .network-line { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, rgba(217,180,107,0.75), rgba(99,214,170,0.75), transparent); transform-origin: left center; } .network-point { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: var(--primary-light); box-shadow: 0 0 0 8px rgba(99,214,170,0.10); } .network-point.main { width: 18px; height: 18px; background: var(--gold); box-shadow: 0 0 0 10px rgba(217,180,107,0.12); } .terminal-line { display: grid; grid-template-columns: 36px 1fr; gap: 11px; align-items: center; padding: 11px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); margin-top: 9px; position: relative; z-index: 1; } .terminal-line i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: var(--primary-light); background: rgba(99,214,170,0.10); } .terminal-line strong { display: block; font-size: 0.88rem; } .terminal-line span { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 2px; } .home-mini-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; position: relative; z-index: 1; margin: 0 0 18px; } .mini-kpi { border: 1px solid var(--border); background: rgba(255,255,255,0.045); border-radius: 19px; padding: 14px; min-height: 106px; } .mini-kpi span { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 850; text-transform: uppercase; letter-spacing: 0.08em; } .mini-kpi strong { display: block; font-size: 1.22rem; letter-spacing: -0.05em; margin-top: 8px; } .mini-kpi small { display: block; color: var(--muted); margin-top: 6px; font-size: 0.74rem; } .academic-home-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr 1fr 1fr 0.95fr; gap: 14px; padding-bottom: 24px; } .home-academic-card, .home-flow-card, .home-question-card, .home-method-card { border-radius: 24px; min-height: 236px; } .flow-steps { display: grid; gap: 9px; margin-top: 13px; position: relative; z-index: 1; } .flow-step { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.035); border-radius: 14px; } .flow-step i { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; color: var(--gold); background: rgba(217,180,107,0.09); } .flow-step strong { font-size: 0.84rem; } .question-list { display: grid; gap: 9px; margin-top: 13px; position: relative; z-index: 1; } .question-list div { border: 1px solid var(--border); background: rgba(255,255,255,0.035); border-radius: 14px; padding: 10px; color: var(--muted); font-size: 0.80rem; } /* ==================== SISTEMA INTERNO E SIDEBAR ==================== */ .app-shell { display: grid; grid-template-columns: var(--sidebar-expanded) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns 0.24s ease; } body.sidebar-collapsed .app-shell { grid-template-columns: var(--sidebar-collapsed) minmax(0, 1fr); } .sidebar { position: sticky; top: 0; height: 100vh; padding: 18px 14px; background: rgba(7,16,20,0.96); border-right: 1px solid var(--border); backdrop-filter: blur(22px); overflow-y: auto; overflow-x: hidden; z-index: 50; transition: width 0.24s ease, left 0.24s ease; } .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; } .sidebar-brand { display: flex; align-items: center; gap: 12px; min-width: 0; } .sidebar-brand-text { min-width: 0; transition: opacity 0.2s ease; } .sidebar-brand strong { display: block; font-size: 1.08rem; letter-spacing: -0.04em; white-space: nowrap; } .sidebar-brand span { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 3px; font-weight: 700; white-space: nowrap; } .sidebar-collapse-btn { width: 38px; height: 38px; border: 1px solid var(--border); background: rgba(255,255,255,0.045); color: var(--text); border-radius: 14px; display: grid; place-items: center; transition: 0.2s ease; flex: 0 0 auto; } .sidebar-collapse-btn:hover { background: rgba(99,214,170,0.10); border-color: rgba(99,214,170,0.34); } .nav-group { margin-top: 13px; } .nav-label { margin: 16px 10px 9px; color: var(--muted-2); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 900; white-space: nowrap; transition: opacity 0.2s ease; } .module-nav { display: grid; gap: 7px; } .module-btn { width: 100%; border: 1px solid transparent; background: transparent; color: var(--muted); padding: 11px 12px; border-radius: 14px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 800; transition: 0.18s ease; position: relative; } .module-btn i { width: 20px; color: var(--primary-light); text-align: center; flex: 0 0 20px; } .module-text { white-space: nowrap; transition: opacity 0.18s ease; } .module-btn:hover { background: rgba(255,255,255,0.055); border-color: var(--border); color: var(--text); } .module-btn.active { color: var(--text); background: linear-gradient(135deg, rgba(31,122,115,0.45), rgba(19,36,42,0.95)); border-color: rgba(99,214,170,0.35); } .module-btn[data-tooltip]::after { content: attr(data-tooltip); position: fixed; left: 74px; transform: translateY(-50%); background: #102027; color: var(--text); border: 1px solid var(--border-2); padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; box-shadow: 0 14px 30px rgba(0,0,0,0.25); z-index: 90; } body.sidebar-collapsed .module-btn:hover::after, body.sidebar-collapsed .module-btn:focus-visible::after { opacity: 1; } .sidebar-note { margin-top: 16px; padding: 14px; border-radius: 18px; background: rgba(217,180,107,0.08); border: 1px solid rgba(217,180,107,0.24); color: var(--muted); font-size: 0.78rem; transition: opacity 0.18s ease; } body.sidebar-collapsed .sidebar { padding-left: 12px; padding-right: 12px; } body.sidebar-collapsed .sidebar-brand-text, body.sidebar-collapsed .nav-label, body.sidebar-collapsed .module-text, body.sidebar-collapsed .sidebar-note { opacity: 0; pointer-events: none; width: 0; height: 0; overflow: hidden; } body.sidebar-collapsed .sidebar-header { justify-content: center; padding-bottom: 12px; } body.sidebar-collapsed .sidebar-collapse-btn { position: absolute; top: 74px; left: 24px; } body.sidebar-collapsed .module-btn { justify-content: center; padding: 12px 10px; } body.sidebar-collapsed .module-btn i { width: auto; } .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 45; } .sidebar-overlay.open { display: block; } .app-main { min-width: 0; } /* ==================== TOPBAR CONTEXTUAL ==================== */ .app-topbar { min-height: 86px; position: sticky; top: 0; z-index: 35; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: rgba(7,16,20,0.84); border-bottom: 1px solid var(--border); backdrop-filter: blur(18px); } .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; } .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--border); background: rgba(255,255,255,0.045); color: var(--text); border-radius: 14px; place-items: center; flex: 0 0 auto; } .topbar-module-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; color: var(--primary-light); background: rgba(99,214,170,0.10); border: 1px solid rgba(99,214,170,0.18); flex: 0 0 auto; } .topbar-title { min-width: 0; } .topbar-title strong { display: block; font-size: 1rem; letter-spacing: -0.02em; } .topbar-title span { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; max-width: 720px; } .topbar-context { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; } .topbar-pill { border: 1px solid var(--border); background: rgba(255,255,255,0.045); border-radius: 999px; padding: 8px 11px; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 0.75rem; font-weight: 800; white-space: nowrap; } .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; } .app-content { padding: 24px; } .module-screen { display: none; } .module-screen.active { display: block; animation: fadeIn 0.24s ease both; } /* ==================== CARDS ==================== */ .card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(24,48,56,0.78), rgba(14,26,31,0.94)), radial-gradient(circle at top right, rgba(99,214,170,0.07), transparent 18rem); box-shadow: 0 18px 55px rgba(0,0,0,0.18); padding: 20px; position: relative; overflow: hidden; } .card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; } .card-title h3 { font-size: 1.04rem; letter-spacing: -0.025em; } .card-title p { color: var(--muted); font-size: 0.82rem; margin-top: 3px; } .card-icon { width: 42px; height: 42px; border-radius: 15px; display: grid; place-items: center; color: var(--primary-light); background: rgba(99,214,170,0.095); border: 1px solid rgba(99,214,170,0.16); flex: 0 0 auto; } .kpi { min-height: 158px; } .kpi-label { color: var(--muted); font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.10em; } .kpi-value { font-size: clamp(1.42rem, 2.5vw, 2.05rem); font-weight: 950; letter-spacing: -0.065em; line-height: 1.05; margin-top: 12px; word-break: break-word; } .kpi-note { color: var(--muted); font-size: 0.80rem; margin-top: 12px; } .kpi.good .kpi-value { color: var(--primary-light); } .kpi.gold .kpi-value { color: var(--gold); } .kpi.info .kpi-value { color: var(--info); } .kpi.warn .kpi-value { color: var(--warning); } .result-row { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); } .result-row:last-child { border-bottom: 0; } .result-row span { color: var(--muted); font-size: 0.86rem; } .result-row strong { text-align: right; font-size: 0.90rem; } .executive-reading { border-radius: var(--radius-lg); border: 1px solid rgba(99,214,170,0.20); background: linear-gradient(135deg, rgba(31,122,115,0.18), rgba(14,26,31,0.97)), radial-gradient(circle at right top, rgba(217,180,107,0.10), transparent 20rem); padding: 24px; min-height: 230px; } .executive-reading h3 { font-size: 1.25rem; letter-spacing: -0.04em; margin-bottom: 10px; } .info-list { display: grid; gap: 10px; } .info-item { border: 1px solid var(--border); background: rgba(255,255,255,0.04); border-radius: 16px; padding: 12px; color: var(--muted); font-size: 0.86rem; } .info-item strong { color: var(--text); } /* ==================== DASHBOARD ==================== */ .dashboard-layout { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 16px; margin-top: 16px; } .index-large { display: grid; place-items: center; min-height: 310px; } .app-index-circle { width: 220px; height: 220px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--primary-light) calc(var(--score) * 1%), rgba(255,255,255,0.08) 0), radial-gradient(circle, var(--surface) 58%, transparent 59%); position: relative; } .app-index-circle::before { content: ""; position: absolute; width: 158px; height: 158px; border-radius: 50%; background: linear-gradient(145deg, var(--surface), #091419); box-shadow: inset 0 0 0 1px var(--border); } .app-index-circle strong { position: relative; z-index: 1; font-size: 3.4rem; letter-spacing: -0.08em; } /* ==================== SIMULADOR ==================== */ .scenario-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; } .scenario-btn, .report-mode-btn { border: 1px solid var(--border); background: rgba(255,255,255,0.045); color: var(--muted); padding: 10px 14px; border-radius: 999px; font-weight: 900; transition: 0.2s ease; } .scenario-btn:hover, .report-mode-btn:hover { color: var(--text); border-color: rgba(99,214,170,0.34); } .scenario-btn.active, .report-mode-btn.active { color: #04110F; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-color: rgba(99,214,170,0.46); } .sim-layout { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.82fr); gap: 16px; } .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; } .field { display: grid; gap: 8px; } .field label { color: var(--muted); font-size: 0.78rem; font-weight: 850; } .field input, .field select { width: 100%; min-height: 44px; border-radius: 14px; border: 1px solid var(--border); background: rgba(7,16,20,0.72); color: var(--text); padding: 10px 12px; outline: none; transition: 0.2s ease; } .field input:focus, .field select:focus { border-color: rgba(99,214,170,0.45); box-shadow: 0 0 0 4px rgba(99,214,170,0.08); } .sim-actions, .report-actions, .control-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .alert-list { display: grid; gap: 10px; margin-top: 12px; } .alert { padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted); font-size: 0.85rem; } .alert strong { color: var(--text); } .alert.success { border-color: rgba(99,214,170,0.26); background: rgba(99,214,170,0.075); } .alert.warning { border-color: rgba(230,180,80,0.27); background: rgba(230,180,80,0.075); } .alert.danger { border-color: rgba(216,107,107,0.27); background: rgba(216,107,107,0.075); } /* ==================== GRÁFICOS ==================== */ .chart-card { min-height: 500px; padding: 24px; } .chart-card .card-title { margin-bottom: 26px; } .chart-wrap { position: relative; height: 370px; width: 100%; padding-top: 6px; } .chart-wrap.large { height: 450px; } .chart-note { color: var(--muted); font-size: 0.78rem; margin-top: 12px; } /* ==================== MAPA ==================== */ #map { width: 100%; height: 540px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); overflow: hidden; } .map-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(330px, 0.75fr); gap: 16px; } .map-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .legend-item { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.78rem; font-weight: 700; } .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; } .dot-main { background: var(--gold); } .dot-city { background: var(--primary-light); } .dot-rail { background: var(--gold); border-radius: 4px; } .dot-road { background: var(--info); border-radius: 4px; } .dot-area { background: var(--warning); } .city-grid { display: grid; gap: 10px; } .city-card { padding: 13px; border: 1px solid var(--border); border-radius: 16px; background: rgba(255,255,255,0.04); } .city-card strong { display: block; margin-bottom: 4px; } .city-card span { color: var(--muted); font-size: 0.82rem; } /* ==================== TABELAS ==================== */ .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); max-width: 100%; } table { width: 100%; min-width: 840px; border-collapse: collapse; } th, td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; } th { color: var(--text); background: rgba(255,255,255,0.055); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; } td { color: var(--muted); font-size: 0.86rem; } tr:last-child td { border-bottom: 0; } /* ==================== RISCOS ==================== */ .risk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; } .risk-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: rgba(255,255,255,0.04); padding: 15px; } .risk-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; align-items: flex-start; } .risk-top h4 { font-size: 0.96rem; letter-spacing: -0.02em; } .risk-card p { color: var(--muted); font-size: 0.82rem; margin-top: 8px; } /* ==================== CRONOGRAMA ==================== */ .timeline { display: grid; gap: 12px; } .timeline-item { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 18px; background: rgba(255,255,255,0.04); } .timeline-index { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: rgba(99,214,170,0.12); color: var(--primary-light); font-weight: 950; } .timeline-item h4 { margin-bottom: 4px; } .timeline-item p { color: var(--muted); font-size: 0.86rem; } /* ==================== ASSISTENTE TÉCNICO ==================== */ .assistant-card { border-color: rgba(217,180,107,0.24); background: linear-gradient(180deg, rgba(217,180,107,0.10), rgba(14,26,31,0.96)), radial-gradient(circle at 90% 0%, rgba(230,180,80,0.14), transparent 20rem); } .assistant-list { display: grid; gap: 10px; } .assistant-item { border: 1px solid var(--border); background: rgba(255,255,255,0.04); border-radius: 16px; padding: 12px; color: var(--muted); font-size: 0.88rem; } .assistant-item strong { color: var(--text); } .assistant-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; } /* ==================== RELATÓRIO ==================== */ .report-control { margin-bottom: 18px; } .report-control-grid { display: grid; grid-template-columns: minmax(260px, 0.6fr) minmax(0, 1.4fr); gap: 16px; align-items: start; } .report-mode-list { display: flex; flex-wrap: wrap; gap: 10px; } .report-paper { background: #F4FAF8; color: #13242A; border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 34px); box-shadow: 0 28px 95px rgba(0,0,0,0.30); border: 1px solid rgba(255,255,255,0.18); } .report-paper h3 { color: #071014; font-size: 1.5rem; letter-spacing: -0.04em; margin-bottom: 8px; } .report-paper h4 { color: #0E1A1F; font-size: 1.06rem; margin-top: 20px; margin-bottom: 8px; } .report-paper p, .report-paper li { color: #34494D; } .report-paper ul { padding-left: 20px; } .report-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; } .report-meta div { background: #E7F1EE; border-radius: 15px; padding: 13px; } .report-meta span { display: block; color: #607579; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; } .report-meta strong { display: block; color: #071014; margin-top: 5px; } .report-paper table { min-width: 760px; } .report-paper th { background: #DCEBE7; color: #0E1A1F; } .report-paper td { color: #34494D; border-bottom-color: #D5E2DF; } .report-warning { border: 1px solid #D9B46B; background: #FFF6DF; color: #3B2A0C; padding: 13px; border-radius: 14px; margin: 18px 0; } /* ==================== METODOLOGIA ==================== */ .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; } .formula-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: rgba(255,255,255,0.04); padding: 15px; } .formula-card strong { display: block; margin-bottom: 7px; } .formula-card code { color: var(--primary-light); font-size: 0.84rem; white-space: normal; word-break: break-word; } 
+/* ==================== AJUSTES PREMIUM, INICIALIZAÇÃO E ANIMAÇÕES ==================== */
+@property --score {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.reveal-item {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: revealSoft 0.72s ease forwards;
+}
+
+.reveal-item:nth-child(2) {
+    animation-delay: 0.08s;
+}
+
+.reveal-item:nth-child(3) {
+    animation-delay: 0.16s;
+}
+
+@keyframes revealSoft {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes subtleFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes railPulse {
+    0% {
+        transform: translateX(-28%);
+        opacity: 0.22;
+    }
+
+    50% {
+        opacity: 0.78;
+    }
+
+    100% {
+        transform: translateX(128%);
+        opacity: 0.22;
+    }
+}
+
+@keyframes nodePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 6px rgba(99, 214, 170, 0.08);
+    }
+
+    50% {
+        box-shadow: 0 0 0 14px rgba(99, 214, 170, 0.16);
+    }
+}
+
+@keyframes progressFlow {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes trainGlide {
+    0% {
+        left: 4%;
+    }
+
+    50% {
+        left: 13%;
+    }
+
+    100% {
+        left: 4%;
+    }
+}
+
+.home-ambient-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.home-ambient-lines span {
+    position: absolute;
+    height: 1px;
+    width: 42vw;
+    background: linear-gradient(90deg, transparent, rgba(99, 214, 170, 0.34), rgba(217, 180, 107, 0.24), transparent);
+    opacity: 0.42;
+    animation: railPulse 9s linear infinite;
+}
+
+.home-ambient-lines span:nth-child(1) {
+    top: 22%;
+    left: 4%;
+}
+
+.home-ambient-lines span:nth-child(2) {
+    top: 48%;
+    left: 32%;
+    animation-delay: 2.4s;
+}
+
+.home-ambient-lines span:nth-child(3) {
+    top: 76%;
+    left: 12%;
+    animation-delay: 5.2s;
+}
+
+.home-premium-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.54fr) minmax(340px, 0.72fr);
+    gap: 18px;
+    align-items: stretch;
+    padding: 14px 0 18px;
+}
+
+.home-hero-core {
+    min-height: 640px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    background:
+        linear-gradient(135deg, rgba(19,36,42,0.94), rgba(7,16,20,0.96)),
+        radial-gradient(circle at 82% 12%, rgba(99,214,170,0.16), transparent 26rem),
+        radial-gradient(circle at 13% 86%, rgba(217,180,107,0.12), transparent 28rem);
+    padding: clamp(28px, 4vw, 52px);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 98px rgba(0,0,0,0.34);
+    display: grid;
+    align-content: center;
+}
+
+.home-hero-core::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border-radius: 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+    pointer-events: none;
+}
+
+.home-hero-core::after {
+    content: "";
+    position: absolute;
+    right: -220px;
+    bottom: -240px;
+    width: 620px;
+    height: 620px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(217,180,107,0.15), transparent 62%);
+}
+
+.home-badge-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hero-disclaimer {
+    max-width: 880px;
+    margin-top: 18px;
+}
+
+.home-control-panel {
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(99,214,170,0.22);
+    background:
+        linear-gradient(180deg, rgba(31,122,115,0.15), rgba(14,26,31,0.96)),
+        radial-gradient(circle at 50% 0%, rgba(217,180,107,0.11), transparent 22rem);
+    padding: 24px;
+    box-shadow: 0 28px 86px rgba(0,0,0,0.30);
+    position: relative;
+    overflow: hidden;
+}
+
+.home-control-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07), transparent 34%);
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.home-panel-header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.home-panel-header h2 {
+    font-size: 1.28rem;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+}
+
+.home-flow-compact {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.home-feature-strip {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding-bottom: 26px;
+}
+
+.home-feature-strip .strip-card {
+    min-height: 126px;
+    padding: 16px;
+    background: rgba(255,255,255,0.045);
+    backdrop-filter: blur(10px);
+    transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+
+.home-feature-strip .strip-card:hover,
+.card:hover,
+.home-control-panel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(99,214,170,0.32);
+}
+
+.train-shape {
+    animation: trainGlide 7s ease-in-out infinite;
+}
+
+.network-point {
+    animation: nodePulse 3.2s ease-in-out infinite;
+}
+
+.animated-index,
+.app-index-circle {
+    transition: --score 0.9s ease;
+}
+
+.initialization-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(360px, 0.78fr);
+    gap: 16px;
+}
+
+.startup-panel {
+    min-height: 430px;
+    border: 1px solid rgba(99,214,170,0.24);
+    background:
+        linear-gradient(135deg, rgba(31,122,115,0.18), rgba(14,26,31,0.96)),
+        radial-gradient(circle at right top, rgba(217,180,107,0.12), transparent 20rem);
+}
+
+.quick-start-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.quick-start-card {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    border-radius: 18px;
+    padding: 15px;
+    min-height: 146px;
+    display: grid;
+    align-content: space-between;
+    gap: 12px;
+    text-align: left;
+    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.quick-start-card i {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: var(--primary-light);
+    background: rgba(99,214,170,0.10);
+    border: 1px solid rgba(99,214,170,0.16);
+}
+
+.quick-start-card strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.quick-start-card span {
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.quick-start-card:hover,
+.quick-start-card.active {
+    transform: translateY(-3px);
+    border-color: rgba(99,214,170,0.40);
+    background: rgba(99,214,170,0.08);
+}
+
+.startup-sequence {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.startup-step {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.04);
+}
+
+.startup-step i {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--primary-light);
+    background: rgba(99,214,170,0.10);
+}
+
+.startup-step strong {
+    display: block;
+    font-size: 0.86rem;
+}
+
+.startup-step span {
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.startup-check {
+    color: var(--primary-light);
+}
+
+.boot-progress {
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.08);
+    margin-top: 18px;
+    position: relative;
+}
+
+.boot-progress span {
+    position: absolute;
+    inset: 0;
+    width: 54%;
+    background: linear-gradient(90deg, transparent, var(--primary-light), var(--gold), transparent);
+    animation: progressFlow 2.4s ease-in-out infinite;
+}
+
+.startup-summary-card {
+    position: sticky;
+    top: 104px;
+}
+
+.startup-scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.startup-scenario-btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.045);
+    color: var(--muted);
+    border-radius: 16px;
+    padding: 12px;
+    font-weight: 850;
+    transition: 0.2s ease;
+}
+
+.startup-scenario-btn:hover,
+.startup-scenario-btn.active {
+    color: #04110F;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-color: rgba(99,214,170,0.48);
+}
+
+.payback-analysis {
+    margin-top: 16px;
+}
+
+.payback-note-card {
+    border-color: rgba(217,180,107,0.26);
+    background:
+        linear-gradient(180deg, rgba(217,180,107,0.09), rgba(14,26,31,0.96)),
+        radial-gradient(circle at right top, rgba(230,180,80,0.11), transparent 18rem);
+}
+
+.caution-meter {
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.08);
+    margin-top: 12px;
+}
+
+.caution-meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary-light), var(--warning), var(--danger));
+    width: var(--caution-width, 62%);
+    transition: width 0.4s ease;
+}
+
+
+@media (max-width: 1180px) {
+    .home-premium-grid,
+    .initialization-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-start-grid,
+    .home-feature-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .startup-summary-card {
+        position: relative;
+        top: auto;
+    }
+}
+
+@media (max-width: 760px) {
+    .home-premium-grid,
+    .quick-start-grid,
+    .home-feature-strip,
+    .startup-scenario-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-hero-core {
+        min-height: auto;
+        padding-bottom: 150px;
+    }
+
+    .home-flow-compact {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ==================== RESPONSIVIDADE ==================== */ @media (max-width: 1420px) { .home-layout { grid-template-columns: minmax(0, 1fr) minmax(360px, 0.82fr); } .home-left { grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)); } .hero-panel { min-height: 630px; } .academic-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 1180px) { .home-layout, .dashboard-layout, .sim-layout, .map-layout, .report-control-grid { grid-template-columns: 1fr; } .home-left, .home-mini-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-4, .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .topbar-context { display: none; } } @media (max-width: 980px) { .app-shell, body.sidebar-collapsed .app-shell { grid-template-columns: 1fr; } .sidebar { position: fixed; left: -330px; transition: 0.24s ease; width: var(--sidebar-expanded); max-width: calc(100vw - 40px); } .sidebar.open { left: 0; } body.sidebar-collapsed .sidebar-brand-text, body.sidebar-collapsed .nav-label, body.sidebar-collapsed .module-text, body.sidebar-collapsed .sidebar-note { opacity: 1; pointer-events: auto; width: auto; height: auto; overflow: visible; } body.sidebar-collapsed .module-btn { justify-content: flex-start; padding: 11px 12px; } body.sidebar-collapsed .sidebar-header { justify-content: space-between; } body.sidebar-collapsed .sidebar-collapse-btn { position: static; } .desktop-only { display: none !important; } .menu-toggle { display: grid; } .topbar-actions .hide-mobile { display: none; } .app-content { padding: 18px; } .app-topbar { min-height: 76px; padding: 12px 14px; } .topbar-module-icon { display: none; } } @media (max-width: 760px) { .container { width: min(100% - 28px, 1640px); } .home-header { flex-direction: column; align-items: flex-start; padding-top: 16px; } .home-nav { width: 100%; display: grid; grid-template-columns: 1fr; } .hero-panel { min-height: auto; padding-bottom: 156px; } .hero-bottom-strip { grid-template-columns: 1fr; padding-bottom: 118px; } .home-left, .home-mini-kpis, .academic-home-grid, .grid-4, .grid-3, .grid-2, .form-grid, .risk-grid, .method-grid, .report-meta, .assistant-matrix { grid-template-columns: 1fr; } .hero-actions, .sim-actions, .report-actions, .control-actions { display: grid; grid-template-columns: 1fr; } .btn { width: 100%; } .module-header { flex-direction: column; } .topbar-title span { display: none; } .chart-card { min-height: 450px; } .chart-wrap, .chart-wrap.large { height: 330px; } #map { height: 420px; } .rail-visual { left: 22px; right: 22px; } .hero-title { letter-spacing: -0.07em; } .result-row { align-items: flex-start; } } @media print { body { background: #FFFFFF; color: #111111; } .home-screen, .sidebar, .sidebar-overlay, .app-topbar, .module-screen:not(#module-report), .module-header, .report-control { display: none !important; } .screen { display: block !important; } .app-shell { display: block; } .app-content { padding: 0; } #module-report { display: block !important; } .report-paper { box-shadow: none; border: none; border-radius: 0; padding: 0; } } </style> </head> <body> <!-- ==================== TELA INICIAL PREMIUM ==================== -->
+<section class="screen home-screen active" id="homeScreen">
+    <div class="home-ambient-lines" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="container">
+        <header class="home-header reveal-item">
+            <div class="home-brand">
+                <div class="brand-mark">
+                    <i class="fa-solid fa-train-subway"></i>
+                </div>
+                <div>
+                    <strong>ViaNexo</strong>
+                    <span>Plataforma de Simulação Logística Ferroviária</span>
+                </div>
+            </div>
+
+            <div class="home-nav">
+                <button class="btn" data-open-module="methodology" aria-label="Abrir metodologia do ViaNexo">
+                    <i class="fa-solid fa-book-open"></i>
+                    Metodologia
+                </button>
+                <button class="btn btn-primary" data-enter-app="initialization" aria-label="Entrar no sistema ViaNexo">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Entrar no Sistema
+                </button>
+            </div>
+        </header>
+
+        <main class="home-premium-grid">
+            <section class="home-hero-core reveal-item">
+                <div class="hero-content">
+                    <div class="home-badge-row">
+                        <span class="badge success">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Protótipo Acadêmico Funcional
+                        </span>
+                        <span class="badge warning">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Premissas Simuladas Editáveis
+                        </span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        Simulação dos Impactos da <span>Ferrovia</span> na Logística de Cargas em Jundiaí
+                    </h1>
+
+                    <p class="hero-lead">
+                        O ViaNexo transforma o estudo de caso do TCC em uma plataforma interativa para analisar cenários logísticos,
+                        econômicos, ambientais, operacionais e territoriais relacionados ao transporte ferroviário de cargas.
+                    </p>
+
+                    <div class="hero-strong-phrase">
+                        Uma ferramenta acadêmica de apoio à decisão: simula cenários, compara modais, evidencia riscos e gera relatório executivo com limitações metodológicas claras.
+                    </div>
+
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" data-enter-app="initialization">
+                            <i class="fa-solid fa-play"></i>
+                            Iniciar Experiência
+                        </button>
+                        <button class="btn" data-enter-app="initialization">
+                            <i class="fa-solid fa-sliders"></i>
+                            Preparar Cenário
+                        </button>
+                        <button class="btn" data-open-module="methodology">
+                            <i class="fa-solid fa-book-open"></i>
+                            Ver Metodologia
+                        </button>
+                    </div>
+
+                    <p class="muted small hero-disclaimer">
+                        Os resultados são gerados a partir de premissas simuladas e editáveis. O protótipo tem finalidade acadêmica e não substitui estudos técnicos oficiais de engenharia, demanda, concessão, licenciamento ou viabilidade econômica.
+                    </p>
+                </div>
+
+                <div class="rail-visual" aria-hidden="true">
+                    <div class="train-shape"></div>
+                    <div class="rail-line"></div>
+                    <span class="rail-sleeper" style="left: 2%;"></span>
+                    <span class="rail-sleeper" style="left: 10%;"></span>
+                    <span class="rail-sleeper" style="left: 18%;"></span>
+                    <span class="rail-sleeper" style="left: 26%;"></span>
+                    <span class="rail-sleeper" style="left: 34%;"></span>
+                    <span class="rail-sleeper" style="left: 42%;"></span>
+                    <span class="rail-sleeper" style="left: 50%;"></span>
+                    <span class="rail-sleeper" style="left: 58%;"></span>
+                    <span class="rail-sleeper" style="left: 66%;"></span>
+                    <span class="rail-sleeper" style="left: 74%;"></span>
+                    <span class="rail-sleeper" style="left: 82%;"></span>
+                    <span class="rail-sleeper" style="left: 90%;"></span>
+                </div>
+            </section>
+
+            <aside class="home-control-panel reveal-item">
+                <div class="home-panel-header">
+                    <div>
+                        <span class="section-kicker">Cenário de Referência</span>
+                        <h2>Leitura Executiva Inicial</h2>
+                    </div>
+                    <div class="home-icon">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                </div>
+
+                <div class="index-circle animated-index" id="homeIndexCircle" style="--score: 72;">
+                    <strong id="homeIndexValue">72</strong>
+                </div>
+
+                <div class="result-row">
+                    <span>Classificação</span>
+                    <strong id="homeClassification">Viável com Atenção</strong>
+                </div>
+                <div class="result-row">
+                    <span>Cenário Ativo</span>
+                    <strong id="homeScenario">Base</strong>
+                </div>
+                <div class="result-row">
+                    <span>Risco Principal</span>
+                    <strong id="homeRisk">Integração</strong>
+                </div>
+
+                <div class="home-flow-compact">
+                    <div class="flow-step">
+                        <i class="fa-solid fa-database"></i>
+                        <strong>Premissas</strong>
+                    </div>
+                    <div class="flow-step">
+                        <i class="fa-solid fa-calculator"></i>
+                        <strong>Cálculos</strong>
+                    </div>
+                    <div class="flow-step">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <strong>Indicadores</strong>
+                    </div>
+                    <div class="flow-step">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <strong>Relatório</strong>
+                    </div>
+                </div>
+
+                <button class="btn btn-gold" data-enter-app="initialization" style="width: 100%; margin-top: 16px;">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    Configurar Entrada
+                </button>
+            </aside>
+        </main>
+
+        <section class="home-feature-strip reveal-item" aria-label="Principais recursos do ViaNexo">
+            <div class="strip-card">
+                <i class="fa-solid fa-layer-group"></i>
+                <strong>Simulação de Cenários</strong>
+                <span>Conservador, Base, Otimista e Personalizado.</span>
+            </div>
+            <div class="strip-card">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <strong>Impacto Econômico</strong>
+                <span>Economia operacional e payback simples estimado.</span>
+            </div>
+            <div class="strip-card">
+                <i class="fa-solid fa-leaf"></i>
+                <strong>Impacto Ambiental</strong>
+                <span>Estimativa de emissões e CO₂ Evitado.</span>
+            </div>
+            <div class="strip-card">
+                <i class="fa-solid fa-file-shield"></i>
+                <strong>Riscos e Relatório</strong>
+                <span>Alertas técnicos, limitações e síntese executiva.</span>
+            </div>
+        </section>
+    </div>
+</section>
+
+<!-- ==================== SISTEMA INTERNO ==================== --> <section class="screen app-screen" id="appScreen"> <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div> <div class="app-shell"> <!-- ==================== MENU LATERAL ==================== --> <aside class="sidebar" id="sidebar" aria-label="Menu principal do sistema"> <div class="sidebar-header"> <div class="sidebar-brand"> <div class="brand-mark"> <i class="fa-solid fa-train-subway"></i> </div> <div class="sidebar-brand-text"> <strong>ViaNexo</strong> <span>Sistema de Simulação Logística</span> </div> </div> <button class="sidebar-collapse-btn desktop-only" id="sidebarCollapseBtn" aria-label="Recolher menu lateral" aria-expanded="true"> <i class="fa-solid fa-angles-left"></i> </button> </div> <nav class="module-nav" aria-label="Módulos do ViaNexo"> <div class="nav-group"> <div class="nav-label">Entrada</div> <button class="module-btn active" data-module="initialization" data-tooltip="Inicialização" aria-label="Abrir Inicialização do Sistema"> <i class="fa-solid fa-power-off"></i> <span class="module-text">Inicialização</span> </button> </div> <div class="nav-group"> <div class="nav-label">Visão Geral</div> <button class="module-btn" data-module="executive" data-tooltip="Central Executiva" aria-label="Abrir Central Executiva"> <i class="fa-solid fa-chart-line"></i> <span class="module-text">Central Executiva</span> </button> </div> <div class="nav-group"> <div class="nav-label">Simulação</div> <button class="module-btn" data-module="simulator" data-tooltip="Simulador" aria-label="Abrir Simulador"> <i class="fa-solid fa-sliders"></i> <span class="module-text">Simulador</span> </button> <button class="module-btn" data-module="scenarios" data-tooltip="Cenários Estratégicos" aria-label="Abrir Cenários Estratégicos"> <i class="fa-solid fa-layer-group"></i> <span class="module-text">Cenários Estratégicos</span> </button> </div> <div class="nav-group"> <div class="nav-label">Território</div> <button class="module-btn" data-module="map" data-tooltip="Mapa Regional" aria-label="Abrir Mapa Regional"> <i class="fa-solid fa-map-location-dot"></i> <span class="module-text">Mapa Regional</span> </button> <button class="module-btn" data-module="modals" data-tooltip="Comparação Modal" aria-label="Abrir Comparação Modal"> <i class="fa-solid fa-scale-balanced"></i> <span class="module-text">Comparação Modal</span> </button> </div> <div class="nav-group"> <div class="nav-label">Impactos</div> <button class="module-btn" data-module="investments" data-tooltip="Investimentos" aria-label="Abrir Investimentos"> <i class="fa-solid fa-business-time"></i> <span class="module-text">Investimentos</span> </button> <button class="module-btn" data-module="economic" data-tooltip="Impacto Econômico" aria-label="Abrir Impacto Econômico"> <i class="fa-solid fa-sack-dollar"></i> <span class="module-text">Impacto Econômico</span> </button> <button class="module-btn" data-module="environment" data-tooltip="Impacto Ambiental" aria-label="Abrir Impacto Ambiental"> <i class="fa-solid fa-leaf"></i> <span class="module-text">Impacto Ambiental</span> </button> <button class="module-btn" data-module="risks" data-tooltip="Riscos" aria-label="Abrir Riscos"> <i class="fa-solid fa-triangle-exclamation"></i> <span class="module-text">Riscos</span> </button> <button class="module-btn" data-module="timeline" data-tooltip="Cronograma" aria-label="Abrir Cronograma"> <i class="fa-solid fa-timeline"></i> <span class="module-text">Cronograma</span> </button> </div> <div class="nav-group"> <div class="nav-label">Entregas</div> <button class="module-btn" data-module="assistant" data-tooltip="Assistente Técnico" aria-label="Abrir Assistente Técnico"> <i class="fa-solid fa-microchip"></i> <span class="module-text">Assistente Técnico</span> </button> <button class="module-btn" data-module="report" data-tooltip="Relatório" aria-label="Abrir Relatório"> <i class="fa-solid fa-file-lines"></i> <span class="module-text">Relatório</span> </button> <button class="module-btn" data-module="methodology" data-tooltip="Metodologia" aria-label="Abrir Metodologia"> <i class="fa-solid fa-book-open"></i> <span class="module-text">Metodologia</span> </button> </div> </nav> <div class="sidebar-note"> <strong>Uso acadêmico</strong> <p>Premissas simuladas e editáveis. Dados oficiais devem ser inseridos apenas com validação documental.</p> </div> </aside> <main class="app-main"> <!-- ==================== TOPBAR CONTEXTUAL ==================== --> <header class="app-topbar"> <div class="topbar-left"> <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu lateral" aria-expanded="false"> <i class="fa-solid fa-bars"></i> </button> <div class="topbar-module-icon" id="topbarIcon"> <i class="fa-solid fa-chart-line"></i> </div> <div class="topbar-title"> <strong id="topbarTitle">Central Executiva Ferroviária</strong> <span id="topbarSubtitle">Indicadores automáticos do cenário ativo para leitura executiva.</span> </div> </div> <div class="topbar-context"> <span class="topbar-pill" id="topbarBadge"><i class="fa-solid fa-gauge-high"></i> Painel principal</span> <span class="topbar-pill" id="topbarMetricOne">Cenário: Base</span> <span class="topbar-pill" id="topbarMetricTwo">Índice: 72</span> </div> <div class="topbar-actions"> <button class="btn hide-mobile" id="saveTopBtn" aria-label="Salvar simulação atual"> <i class="fa-solid fa-floppy-disk"></i> Salvar </button> <button class="btn btn-gold hide-mobile" id="topbarActionBtn" aria-label="Executar ação contextual do módulo"> <i class="fa-solid fa-file-lines"></i> Gerar relatório </button> <button class="btn btn-danger" id="backHomeBtn" aria-label="Voltar para tela inicial"> <i class="fa-solid fa-house"></i> Início </button> </div> </header> <div class="app-content"> 
+<!-- ==================== INICIALIZAÇÃO DO SISTEMA ==================== -->
+<section class="module-screen active" id="module-initialization">
+    <div class="module-header">
+        <div>
+            <div class="section-kicker">Entrada do Sistema</div>
+            <h2 class="section-title">Inicialização do Sistema ViaNexo</h2>
+            <p class="section-description">
+                Prepare a análise escolhendo o tipo de navegação e o cenário inicial. Esta etapa organiza a apresentação antes de abrir os módulos técnicos.
+            </p>
+        </div>
+        <span class="badge success"><i class="fa-solid fa-power-off"></i>Central de Entrada ViaNexo</span>
+    </div>
+
+    <div class="initialization-layout">
+        <div class="card startup-panel">
+            <div class="card-title">
+                <div>
+                    <h3>Escolha o caminho de análise</h3>
+                    <p>Selecione por onde deseja iniciar a navegação interna.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-diagram-project"></i></div>
+            </div>
+
+            <div class="quick-start-grid">
+                <button class="quick-start-card active" data-init-target="executive" type="button">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <strong>Central Executiva</strong>
+                    <span>Comece pelos principais indicadores do cenário.</span>
+                </button>
+                <button class="quick-start-card" data-init-target="simulator" type="button">
+                    <i class="fa-solid fa-sliders"></i>
+                    <strong>Simulador</strong>
+                    <span>Edite premissas e teste cenários.</span>
+                </button>
+                <button class="quick-start-card" data-init-target="map" type="button">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <strong>Mapa Regional</strong>
+                    <span>Visualize o eixo de influência logística.</span>
+                </button>
+                <button class="quick-start-card" data-init-target="report" type="button">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <strong>Relatório Executivo</strong>
+                    <span>Gere uma síntese para apresentação.</span>
+                </button>
+                <button class="quick-start-card" data-init-target="methodology" type="button">
+                    <i class="fa-solid fa-book-open"></i>
+                    <strong>Metodologia</strong>
+                    <span>Explique fórmulas, fontes e limitações.</span>
+                </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="card-title">
+                <div>
+                    <h3>Sequência de carregamento</h3>
+                    <p>Animação simbólica dos módulos internos do protótipo.</p>
+                </div>
+            </div>
+
+            <div class="startup-sequence">
+                <div class="startup-step">
+                    <i class="fa-solid fa-database"></i>
+                    <div>
+                        <strong>Premissas</strong>
+                        <span>Volume, custos, tempo, emissões e riscos.</span>
+                    </div>
+                    <span class="startup-check"><i class="fa-solid fa-check"></i></span>
+                </div>
+                <div class="startup-step">
+                    <i class="fa-solid fa-calculator"></i>
+                    <div>
+                        <strong>Cálculos</strong>
+                        <span>Economia, CO₂ Evitado, payback simples e Índice ViaNexo.</span>
+                    </div>
+                    <span class="startup-check"><i class="fa-solid fa-check"></i></span>
+                </div>
+                <div class="startup-step">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <div>
+                        <strong>Indicadores</strong>
+                        <span>KPIs, gráficos, mapa, matriz de riscos e comparação modal.</span>
+                    </div>
+                    <span class="startup-check"><i class="fa-solid fa-check"></i></span>
+                </div>
+                <div class="startup-step">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <div>
+                        <strong>Relatório</strong>
+                        <span>Síntese executiva com avisos metodológicos.</span>
+                    </div>
+                    <span class="startup-check"><i class="fa-solid fa-check"></i></span>
+                </div>
+            </div>
+
+            <div class="boot-progress" aria-hidden="true">
+                <span></span>
+            </div>
+        </div>
+
+        <aside class="card startup-summary-card">
+            <div class="card-title">
+                <div>
+                    <h3>Cenário inicial</h3>
+                    <p>Escolha a premissa de partida da análise.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+
+            <div class="startup-scenario-grid">
+                <button class="startup-scenario-btn" data-init-scenario="conservador" type="button">Conservador</button>
+                <button class="startup-scenario-btn active" data-init-scenario="base" type="button">Base</button>
+                <button class="startup-scenario-btn" data-init-scenario="otimista" type="button">Otimista</button>
+                <button class="startup-scenario-btn" data-init-scenario="personalizado" type="button">Personalizado</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="result-row">
+                <span>Índice ViaNexo</span>
+                <strong id="initIndex">72/100</strong>
+            </div>
+            <div class="result-row">
+                <span>Economia Anual</span>
+                <strong id="initAnnualSaving">R$ 42,3 mi</strong>
+            </div>
+            <div class="result-row">
+                <span>CO₂ Evitado</span>
+                <strong id="initCo2">19.656 t/ano</strong>
+            </div>
+            <div class="result-row">
+                <span>Payback Simples</span>
+                <strong id="initPayback">28,3 anos</strong>
+            </div>
+            <div class="result-row">
+                <span>Risco Principal</span>
+                <strong id="initRisk">Integração</strong>
+            </div>
+
+            <div class="alert warning" style="margin-top:16px;">
+                <strong>Aviso metodológico:</strong> resultados calculados a partir de premissas simuladas e editáveis.
+            </div>
+
+            <div class="sim-actions">
+                <button class="btn btn-primary" id="startAnalysisBtn">
+                    <i class="fa-solid fa-play"></i>
+                    Iniciar Análise
+                </button>
+                <button class="btn" id="initBackHomeBtn">
+                    <i class="fa-solid fa-house"></i>
+                    Voltar para Home
+                </button>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<!-- ==================== CENTRAL EXECUTIVA ==================== --> <section class="module-screen" id="module-executive"> <div class="module-header"> <div> <div class="section-kicker">Painel principal</div> <h2 class="section-title">Central Executiva Ferroviária</h2> <p class="section-description"> Indicadores automáticos do cenário atual. Esta visão consolida resultados econômicos, ambientais, operacionais e riscos do modelo. </p> </div> <span class="badge warning"><i class="fa-solid fa-circle-info"></i>Premissas Simuladas Editáveis</span> </div> <div class="grid grid-4"> <div class="card kpi good"> <div class="kpi-label">Índice ViaNexo</div> <div class="kpi-value" id="kpiIndex">72</div> <div class="kpi-note" id="kpiClassification">Viável com atenção</div> </div> <div class="card kpi gold"> <div class="kpi-label">Economia Anual</div> <div class="kpi-value" id="kpiAnnualSaving">R$ 42,3 mi</div> <div class="kpi-note">Diferença anual entre custo rodoviário e ferroviário.</div> </div> <div class="card kpi good"> <div class="kpi-label">CO₂ Evitado por ano</div> <div class="kpi-value" id="kpiCo2Year">19.656 t</div> <div class="kpi-note">Estimativa baseada em fatores de emissão.</div> </div> <div class="card kpi warn"> <div class="kpi-label">Payback Simples</div> <div class="kpi-value" id="kpiPayback">28,3 anos</div> <div class="kpi-note">Investimento dividido pela economia anual.</div> </div> <div class="card kpi info"> <div class="kpi-label">Redução de tempo</div> <div class="kpi-value" id="kpiTimeReduction">38,2%</div> <div class="kpi-note">Comparação entre tempo rodoviário e ferroviário.</div> </div> <div class="card kpi good"> <div class="kpi-label">Carga migrada</div> <div class="kpi-value" id="kpiMigratedCargo">315.000 t</div> <div class="kpi-note">Volume mensal migrado para ferrovia.</div> </div> <div class="card kpi"> <div class="kpi-label">Cenário Ativo</div> <div class="kpi-value" id="kpiScenario">Base</div> <div class="kpi-note">Referência principal do estudo.</div> </div> <div class="card kpi"> <div class="kpi-label">Risco Principal</div> <div class="kpi-value" id="kpiMainRisk">Integração</div> <div class="kpi-note" id="kpiRiskNote">Integração com terminais e malha existente.</div> </div> </div> <div class="dashboard-layout"> <div class="card index-large"> <div class="card-title" style="width:100%;"> <div> <h3>Índice ViaNexo</h3> <p>Indicador autoral de 0 a 100 para comparar cenários.</p> </div> <div class="card-icon"><i class="fa-solid fa-gauge-high"></i></div> </div> <div class="app-index-circle" id="appIndexCircle" style="--score:72;"> <strong id="appIndexValue">72</strong> </div> </div> <div class="executive-reading"> <h3>Interpretação automática</h3> <p id="executiveInterpretation"> O cenário base apresenta viabilidade logística moderada/alta, com potencial de redução de custos e emissões. A análise depende da validação de demanda migrável, integração com terminais e mitigação de riscos. </p> <div class="divider"></div> <div class="result-row"> <span>Recomendação final</span> <strong id="executiveRecommendation">Viável sob condições</strong> </div> <div class="result-row"> <span>Status do modelo</span> <strong>Acadêmico e simulado</strong> </div> <div class="result-row"> <span>Próxima leitura sugerida</span> <strong>Riscos e Relatório</strong> </div> </div> </div> </section> <!-- ==================== SIMULADOR ==================== --> <section class="module-screen" id="module-simulator"> <div class="module-header"> <div> <div class="section-kicker">Motor de simulação</div> <h2 class="section-title">Simulador de Cenários</h2> <p class="section-description"> Altere premissas para calcular carga migrada, custos, economia, emissões, payback, riscos e Índice ViaNexo. </p> </div> <span class="badge success"><i class="fa-solid fa-calculator"></i>Atualização automática</span> </div> <div class="sim-layout"> <div class="card"> <div class="scenario-bar"> <button class="scenario-btn" data-scenario="conservador">Conservador</button> <button class="scenario-btn active" data-scenario="base">Base</button> <button class="scenario-btn" data-scenario="otimista">Otimista</button> <button class="scenario-btn" data-scenario="personalizado">Personalizado</button> </div> <div class="form-grid"> <div class="field"> <label for="volumeMensal">Volume mensal de carga em toneladas</label> <input type="number" id="volumeMensal" min="0" step="10000" value="900000"> </div> <div class="field"> <label for="distanciaMedia">Distância média em km</label> <input type="number" id="distanciaMedia" min="0" step="1" value="80"> </div> <div class="field"> <label for="migracaoFerroviaria">Migração ferroviária em %</label> <input type="number" id="migracaoFerroviaria" min="0" max="100" step="1" value="35"> </div> <div class="field"> <label for="custoRodoviario">Custo rodoviário por t.km</label> <input type="number" id="custoRodoviario" min="0" step="0.01" value="0.32"> </div> <div class="field"> <label for="custoFerroviario">Custo ferroviário por t.km</label> <input type="number" id="custoFerroviario" min="0" step="0.01" value="0.18"> </div> <div class="field"> <label for="tempoRodoviario">Tempo rodoviário em horas</label> <input type="number" id="tempoRodoviario" min="0" step="0.1" value="5.5"> </div> <div class="field"> <label for="tempoFerroviario">Tempo ferroviário em horas</label> <input type="number" id="tempoFerroviario" min="0" step="0.1" value="3.4"> </div> <div class="field"> <label for="investimentoEstimado">Investimento estimado em R$</label> <input type="number" id="investimentoEstimado" min="0" step="1000000" value="1200000000"> </div> <div class="field"> <label for="fatorRodoviario">Fator rodoviário kg CO₂/t.km</label> <input type="number" id="fatorRodoviario" min="0" step="0.001" value="0.09"> </div> <div class="field"> <label for="fatorFerroviario">Fator ferroviário kg CO₂/t.km</label> <input type="number" id="fatorFerroviario" min="0" step="0.001" value="0.025"> </div> <div class="field"> <label for="horizonteProjecao">Horizonte de projeção até o ano</label> <input type="number" id="horizonteProjecao" min="2027" max="2050" step="1" value="2050"> </div> <div class="field"> <label for="crescimentoDemanda">Crescimento anual da demanda em %</label> <input type="number" id="crescimentoDemanda" step="0.1" value="2.5"> </div> <div class="field"> <label for="riscoInstitucional">Risco institucional</label> <select id="riscoInstitucional"> <option value="1">Baixo</option> <option value="2" selected>Médio</option> <option value="3">Alto</option> <option value="4">Crítico</option> </select> </div> <div class="field"> <label for="riscoFinanceiro">Risco financeiro</label> <select id="riscoFinanceiro"> <option value="1">Baixo</option> <option value="2" selected>Médio</option> <option value="3">Alto</option> <option value="4">Crítico</option> </select> </div> <div class="field"> <label for="riscoAmbiental">Risco ambiental</label> <select id="riscoAmbiental"> <option value="1">Baixo</option> <option value="2" selected>Médio</option> <option value="3">Alto</option> <option value="4">Crítico</option> </select> </div> <div class="field"> <label for="riscoOperacional">Risco operacional</label> <select id="riscoOperacional"> <option value="1">Baixo</option> <option value="2" selected>Médio</option> <option value="3">Alto</option> <option value="4">Crítico</option> </select> </div> </div> <div class="sim-actions"> <button class="btn btn-primary" id="recalculateBtn"> <i class="fa-solid fa-calculator"></i> Recalcular </button> <button class="btn btn-gold" id="resetBtn"> <i class="fa-solid fa-rotate-left"></i> Resetar </button> <button class="btn" id="saveBtn"> <i class="fa-solid fa-floppy-disk"></i> Salvar simulação </button> <button class="btn" data-module-shortcut="report"> <i class="fa-solid fa-file-lines"></i> Gerar relatório </button> </div> <div class="divider"></div> <div class="info-list"> <div class="info-item"> <strong>Conservador:</strong> menor migração ferroviária e maior cautela sobre retorno. </div> <div class="info-item"> <strong>Base:</strong> cenário intermediário usado como referência principal. </div> <div class="info-item"> <strong>Otimista:</strong> maior migração e maior exigência de capacidade operacional. </div> </div> </div> <div class="card"> <div class="card-title"> <div> <h3>Resultados calculados</h3> <p>Atualizados automaticamente.</p> </div> <div class="card-icon"> <i class="fa-solid fa-calculator"></i> </div> </div> <div class="result-row"><span>Carga migrada</span><strong id="resCargoMigrada">315.000 t/mês</strong></div> <div class="result-row"><span>Custo rodoviário</span><strong id="resCustoRodoviario">R$ 8.064.000</strong></div> <div class="result-row"><span>Custo ferroviário</span><strong id="resCustoFerroviario">R$ 4.536.000</strong></div> <div class="result-row"><span>Economia mensal</span><strong id="resEconomiaMensal">R$ 3.528.000</strong></div> <div class="result-row"><span>Economia Anual</span><strong id="resEconomiaAnual">R$ 42.336.000</strong></div> <div class="result-row"><span>Economia acumulada</span><strong id="resEconomiaAcumulada">R$ 1.394.000.000</strong></div> <div class="result-row"><span>CO₂ Evitado por ano</span><strong id="resCo2Ano">19.656 t</strong></div> <div class="result-row"><span>Classificação</span><strong id="resClassificacao">Viável sob condições</strong></div> <div class="divider"></div> <div class="alert-list" id="simAlerts"></div> </div> </div> </section> <!-- ==================== MAPA REGIONAL ==================== --> <section class="module-screen" id="module-map"> <div class="module-header"> <div> <div class="section-kicker">Território e conexão</div> <h2 class="section-title">Mapa Regional e Cidades</h2> <p class="section-description"> Representação acadêmica simplificada do eixo regional de influência logística com Jundiaí como centro do estudo. </p> </div> <span class="badge warning"><i class="fa-solid fa-map"></i>Representação simplificada</span> </div> <div class="map-layout"> <div class="card"> <div id="map"></div> <div class="map-legend"> <span class="legend-item"><span class="legend-dot dot-main"></span>Jundiaí</span> <span class="legend-item"><span class="legend-dot dot-city"></span>Cidades e polos</span> <span class="legend-item"><span class="legend-dot dot-rail"></span>Eixo ferroviário</span> <span class="legend-item"><span class="legend-dot dot-road"></span>Rodovias estratégicas</span> <span class="legend-item"><span class="legend-dot dot-area"></span>Área de influência</span> </div> </div> <div class="card"> <div class="card-title"> <div> <h3>Cidades e eixo analisado</h3> <p>Papel territorial dentro do estudo.</p> </div> <div class="card-icon"> <i class="fa-solid fa-city"></i> </div> </div> <div class="city-grid" id="cityCards"></div> <div class="divider"></div> <div class="info-item"> <strong>Por que o território importa:</strong> a análise ferroviária depende da relação entre polo gerador de carga, terminais, conexões regionais, rodovias complementares e capacidade de integração logística. </div> </div> </div> </section> <!-- ==================== COMPARAÇÃO MODAL ==================== --> <section class="module-screen" id="module-modals"> <div class="module-header"> <div> <div class="section-kicker">Análise comparativa</div> <h2 class="section-title">Comparação Modal</h2> <p class="section-description"> Compara rodoviário, ferroviário, intermodal e cenário ViaNexo por critérios de custo, tempo, capacidade, emissão, confiabilidade e risco. </p> </div> </div> <div class="grid grid-2"> <div class="card chart-card"> <div class="card-title"> <div> <h3>Score modal por critério</h3> <p>Quanto maior o score, melhor o desempenho no critério.</p> </div> <div class="card-icon"><i class="fa-solid fa-chart-column"></i></div> </div> <div class="chart-wrap large"> <canvas id="modalScoreChart"></canvas> </div> </div> <div class="card"> <div class="card-title"> <div> <h3>Leitura executiva</h3> <p>Vantagens e limites de cada modal.</p> </div> <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div> </div> <div class="info-list"> <div class="info-item"> <strong>Rodoviário:</strong> maior capilaridade, porém pode ser menos eficiente em grandes volumes e longas distâncias. </div> <div class="info-item"> <strong>Ferroviário:</strong> tende a ganhar força em escala, capacidade e emissão por tonelada-quilômetro. </div> <div class="info-item"> <strong>Intermodal:</strong> pode combinar eficiência ferroviária com flexibilidade rodoviária. </div> <div class="info-item"> <strong>ViaNexo:</strong> compara os modais de forma simulada e evidencia condições de viabilidade. </div> </div> </div> </div> <div class="card" style="margin-top:16px;"> <div class="card-title"> <div> <h3>Tabela comparativa</h3> <p>Comparação qualitativa para apoiar o raciocínio logístico.</p> </div> <div class="card-icon"><i class="fa-solid fa-table"></i></div> </div> <div class="table-wrap"> <table> <thead> <tr> <th>Critério</th> <th>Rodoviário</th> <th>Ferroviário</th> <th>Intermodal</th> <th>Cenário ViaNexo</th> </tr> </thead> <tbody id="modalTableBody"></tbody> </table> </div> </div> </section> <!-- ==================== CENÁRIOS ESTRATÉGICOS ==================== --> <section class="module-screen" id="module-scenarios"> <div class="module-header"> <div> <div class="section-kicker">Análise de possibilidades</div> <h2 class="section-title">Cenários Estratégicos</h2> <p class="section-description"> Comparação entre cenário conservador, base e otimista para mostrar que o modelo não trabalha com resposta única. </p> </div> </div> <div class="grid grid-3" id="scenarioCards"></div> <div class="card" style="margin-top:16px;"> <div class="card-title"> <div> <h3>Resumo comparativo dos cenários</h3> <p>Síntese dos principais indicadores simulados.</p> </div> <div class="card-icon"><i class="fa-solid fa-table"></i></div> </div> <div class="table-wrap"> <table> <thead> <tr> <th>Cenário</th> <th>Migração</th> <th>Economia Anual</th> <th>CO₂ Evitado anual</th> <th>Payback</th> <th>Índice</th> </tr> </thead> <tbody id="scenarioComparisonTable"></tbody> </table> </div> </div> <div class="grid grid-2" style="margin-top:16px;"> <div class="card chart-card"> <div class="card-title"> <div> <h3>Economia Anual por cenário</h3> <p>Comparação econômica entre premissas.</p> </div> <div class="card-icon"><i class="fa-solid fa-chart-column"></i></div> </div> <div class="chart-wrap"> <canvas id="scenarioSavingChart"></canvas> </div> </div> <div class="card chart-card"> <div class="card-title"> <div> <h3>CO₂ Evitado por cenário</h3> <p>Comparação ambiental anual.</p> </div> <div class="card-icon"><i class="fa-solid fa-leaf"></i></div> </div> <div class="chart-wrap"> <canvas id="scenarioCo2Chart"></canvas> </div> </div> </div> </section> <!-- ==================== INVESTIMENTOS E PAYBACK ==================== -->
+<section class="module-screen" id="module-investments">
+    <div class="module-header">
+        <div>
+            <div class="section-kicker">Retorno e Cautela Financeira</div>
+            <h2 class="section-title">Investimentos e Payback</h2>
+            <p class="section-description">
+                Avaliação visual do investimento estimado, da economia anual, do payback simples operacional e das limitações financeiras do modelo.
+            </p>
+        </div>
+        <span class="badge warning"><i class="fa-solid fa-scale-balanced"></i>Indicador comparativo, não promessa financeira</span>
+    </div>
+
+    <div class="grid grid-4">
+        <div class="card kpi gold">
+            <div class="kpi-label">Investimento Estimado</div>
+            <div class="kpi-value" id="invInvestment">R$ 1,2 bi</div>
+            <div class="kpi-note">Premissa editável do simulador.</div>
+        </div>
+        <div class="card kpi good">
+            <div class="kpi-label">Economia Anual</div>
+            <div class="kpi-value" id="invAnnualSaving">R$ 42,3 mi</div>
+            <div class="kpi-note">Economia operacional simulada.</div>
+        </div>
+        <div class="card kpi warn">
+            <div class="kpi-label">Payback Simples</div>
+            <div class="kpi-value" id="invPayback">28,3 anos</div>
+            <div class="kpi-note">Investimento dividido pela economia anual simulada.</div>
+        </div>
+        <div class="card kpi info">
+            <div class="kpi-label">Sensibilidade</div>
+            <div class="kpi-value" id="invSensitivity">3,5%</div>
+            <div class="kpi-note">Economia Anual sobre investimento.</div>
+        </div>
+        <div class="card kpi">
+            <div class="kpi-label">Tipo de Payback Simples</div>
+            <div class="kpi-value" id="invPaybackType">Payback simples operacional</div>
+            <div class="kpi-note">Não inclui custos completos do projeto.</div>
+        </div>
+        <div class="card kpi warn">
+            <div class="kpi-label">Grau de Cautela</div>
+            <div class="kpi-value" id="invCaution">Moderado</div>
+            <div class="kpi-note" id="invCautionNote">Exige validação das premissas.</div>
+            <div class="caution-meter" id="paybackCautionMeter" style="--caution-width:66%;">
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-2 payback-analysis">
+        <div class="card payback-note-card">
+            <div class="card-title">
+                <div>
+                    <h3>Interpretação do Payback</h3>
+                    <p>Como o indicador deve ser explicado na apresentação.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-circle-info"></i></div>
+            </div>
+            <p class="muted" id="paybackInterpretation">
+                O payback simples operacional indica em quantos anos a economia anual simulada compensaria o investimento estimado.
+            </p>
+            <div class="divider"></div>
+            <div class="info-item">
+                <strong>Mensagem para banca:</strong> o menor payback não significa automaticamente maior viabilidade. É necessário avaliar riscos, capacidade operacional, demanda migrável e custos não incluídos no modelo.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <h3>Alerta Financeiro do Cenário</h3>
+                    <p>Cuidado automático conforme o cenário ativo.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div id="paybackScenarioAlert" class="alert warning">
+                <strong>Leitura de cautela:</strong> o resultado deve ser interpretado como referência comparativa.
+            </div>
+            <div class="divider"></div>
+            <div id="investmentAlert" class="alert warning"></div>
+        </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card chart-card">
+            <div class="card-title">
+                <div>
+                    <h3>Payback Simples por Cenário</h3>
+                    <p>Comparação entre Conservador, Base e Otimista.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-business-time"></i></div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="paybackChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <h3>Comparação de Cautela</h3>
+                    <p>Leitura financeira resumida entre os cenários.</p>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-table"></i></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cenário</th>
+                            <th>Payback Simples</th>
+                            <th>Cautela</th>
+                            <th>Economia Anual</th>
+                            <th>Migração</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paybackComparisonTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== IMPACTO ECONÔMICO ==================== --> <section class="module-screen" id="module-economic"> <div class="module-header"> <div> <div class="section-kicker">Ganho econômico simulado</div> <h2 class="section-title">Impacto Econômico</h2> <p class="section-description"> Responde qual ganho econômico pode ser observado nas premissas simuladas. </p> </div> </div> <div class="grid grid-4"> <div class="card kpi gold"> <div class="kpi-label">Economia mensal</div> <div class="kpi-value" id="ecoMonthly">R$ 3,5 mi</div> <div class="kpi-note">Economia estimada no mês.</div> </div> <div class="card kpi gold"> <div class="kpi-label">Economia Anual</div> <div class="kpi-value" id="ecoAnnual">R$ 42,3 mi</div> <div class="kpi-note">Economia projetada em 12 meses.</div> </div> <div class="card kpi good"> <div class="kpi-label">Economia acumulada</div> <div class="kpi-value" id="ecoAccumulated">R$ 1,39 bi</div> <div class="kpi-note">Projeção até o horizonte informado.</div> </div> <div class="card kpi info"> <div class="kpi-label">Competitividade regional</div> <div class="kpi-value" id="ecoCompetitiveness">Média</div> <div class="kpi-note">Leitura baseada no índice e economia.</div> </div> </div> <div class="grid grid-2" style="margin-top:16px;"> <div class="card chart-card"> <div class="card-title"> <div> <h3>Custo rodoviário x ferroviário</h3> <p>Comparação mensal estimada.</p> </div> <div class="card-icon"><i class="fa-solid fa-chart-simple"></i></div> </div> <div class="chart-wrap"> <canvas id="costComparisonChart"></canvas> </div> </div> <div class="card chart-card"> <div class="card-title"> <div> <h3>Economia acumulada</h3> <p>Projeção com crescimento anual da demanda.</p> </div> <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div> </div> <div class="chart-wrap"> <canvas id="accumulatedSavingChart"></canvas> </div> </div> </div> </section> <!-- ==================== IMPACTO AMBIENTAL ==================== --> <section class="module-screen" id="module-environment"> <div class="module-header"> <div> <div class="section-kicker">Sustentabilidade logística</div> <h2 class="section-title">Impacto Ambiental</h2> <p class="section-description"> Estimativas baseadas nos fatores de emissão definidos como premissas do modelo. </p> </div> <span class="badge warning"><i class="fa-solid fa-leaf"></i>Estimativa baseada em premissas</span> </div> <div class="grid grid-4"> <div class="card kpi"> <div class="kpi-label">Emissão rodoviária mensal</div> <div class="kpi-value" id="ambRoadEmission">2.268 t</div> <div class="kpi-note">Cenário de referência rodoviário.</div> </div> <div class="card kpi"> <div class="kpi-label">Emissão ferroviária mensal</div> <div class="kpi-value" id="ambRailEmission">630 t</div> <div class="kpi-note">Cenário de migração ferroviária.</div> </div> <div class="card kpi good"> <div class="kpi-label">CO₂ Evitado anual</div> <div class="kpi-value" id="ambCo2Avoided">19.656 t</div> <div class="kpi-note">Redução anual estimada.</div> </div> <div class="card kpi good"> <div class="kpi-label">CO₂ Evitado acumulado</div> <div class="kpi-value" id="ambCo2Accumulated">647.000 t</div> <div class="kpi-note">Projeção até o horizonte informado.</div> </div> </div> <p class="muted small" style="margin-top:14px;"> Os resultados ambientais são estimativas baseadas nos fatores de emissão definidos como premissas do modelo. </p> <div class="grid grid-3" style="margin-top:16px;"> <div class="card chart-card"> <div class="card-title"> <div> <h3>Emissões por modal</h3> <p>Comparação mensal estimada.</p> </div> <div class="card-icon"><i class="fa-solid fa-smog"></i></div> </div> <div class="chart-wrap"> <canvas id="emissionsByModalChart"></canvas> </div> </div> <div class="card chart-card"> <div class="card-title"> <div> <h3>CO₂ Evitado por cenário</h3> <p>Comparação anual estimada.</p> </div> <div class="card-icon"><i class="fa-solid fa-leaf"></i></div> </div> <div class="chart-wrap"> <canvas id="co2ScenarioChart"></canvas> </div> </div> <div class="card chart-card"> <div class="card-title"> <div> <h3>CO₂ acumulado evitado</h3> <p>Projeção até o horizonte informado.</p> </div> <div class="card-icon"><i class="fa-solid fa-seedling"></i></div> </div> <div class="chart-wrap"> <canvas id="co2AccumulatedChart"></canvas> </div> </div> </div> </section> <!-- ==================== RISCOS E VIABILIDADE ==================== --> <section class="module-screen" id="module-risks"> <div class="module-header"> <div> <div class="section-kicker">Visão crítica</div> <h2 class="section-title">Riscos e Viabilidade</h2> <p class="section-description"> O objetivo do protótipo não é afirmar a viabilidade definitiva da ferrovia, mas apoiar a análise de cenários e evidenciar fatores que influenciam a decisão. </p> </div> </div> <div class="grid grid-2"> <div class="card chart-card"> <div class="card-title"> <div> <h3>Matriz visual de riscos</h3> <p>Nível 1 a 4: baixo, médio, alto e crítico.</p> </div> <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div> </div> <div class="chart-wrap large"> <canvas id="riskChart"></canvas> </div> </div> <div class="card"> <div class="card-title"> <div> <h3>Síntese de viabilidade</h3> <p>Recomendação automática do cenário.</p> </div> <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div> </div> <p class="muted" id="riskSummary"> O cenário apresenta viabilidade sob condições e exige validação das premissas técnicas. </p> <div class="divider"></div> <div class="result-row"><span>Recomendação final</span><strong id="riskRecommendation">Viável sob condições</strong></div> <div class="result-row"><span>Risco predominante</span><strong id="riskDominant">Integração</strong></div> <div class="result-row"><span>Postura recomendada</span><strong>Validar antes de escalar</strong></div> </div> </div> <div class="risk-grid" id="riskCards" style="margin-top:16px;"></div> </section> <!-- ==================== CRONOGRAMA ==================== --> <section class="module-screen" id="module-timeline"> <div class="module-header"> <div> <div class="section-kicker">Implantação conceitual</div> <h2 class="section-title">Cronograma e Implantação</h2> <p class="section-description"> Cronograma conceitual para organização do estudo. Não representa planejamento oficial de obra ou concessão. </p> </div> <span class="badge warning"><i class="fa-solid fa-clock"></i>Cronograma acadêmico</span> </div> <div class="grid grid-2"> <div class="card"> <div class="card-title"> <div> <h3>Etapas do estudo</h3> <p>Sequência conceitual de evolução.</p> </div> <div class="card-icon"><i class="fa-solid fa-timeline"></i></div> </div> <div class="timeline" id="timelineList"></div> </div> <div class="card chart-card"> <div class="card-title"> <div> <h3>Maturidade por etapa</h3> <p>Representação visual conceitual.</p> </div> <div class="card-icon"><i class="fa-solid fa-chart-bar"></i></div> </div> <div class="chart-wrap large"> <canvas id="timelineChart"></canvas> </div> </div> </div> </section> <!-- ==================== ASSISTENTE TÉCNICO ==================== --> <section class="module-screen" id="module-assistant"> <div class="module-header"> <div> <div class="section-kicker">Diagnóstico técnico</div> <h2 class="section-title">Assistente Técnico ViaNexo</h2> <p class="section-description"> Leitura automatizada baseada nas premissas do simulador. O objetivo é apontar alertas, oportunidades, limitações e validações necessárias. </p> </div> <span class="badge success"><i class="fa-solid fa-microchip"></i>Baseado em regras do modelo</span> </div> <div class="grid grid-2"> <div class="card assistant-card"> <div class="card-title"> <div> <h3>Alertas do cenário atual</h3> <p>Pontos críticos identificados automaticamente.</p> </div> <div class="card-icon"><i class="fa-solid fa-bell"></i></div> </div> <div class="assistant-list" id="assistantList"></div> </div> <div class="card"> <div class="card-title"> <div> <h3>Diagnóstico Operacional</h3> <p>Interpretação técnica do cenário simulado.</p> </div> <div class="card-icon"><i class="fa-solid fa-stethoscope"></i></div> </div> <div class="assistant-list" id="assistantDiagnosticList"></div> </div> </div> <div class="assistant-matrix"> <div class="card"> <div class="card-title"> <div> <h3>Oportunidades identificadas</h3> <p>Potenciais ganhos do cenário.</p> </div> <div class="card-icon"><i class="fa-solid fa-lightbulb"></i></div> </div> <div class="assistant-list" id="assistantOpportunities"></div> </div> <div class="card"> <div class="card-title"> <div> <h3>Próximas validações necessárias</h3> <p>Cuidados antes de qualquer conclusão definitiva.</p> </div> <div class="card-icon"><i class="fa-solid fa-clipboard-check"></i></div> </div> <div class="assistant-list" id="assistantValidations"></div> </div> </div> </section> <!-- ==================== RELATÓRIO EXECUTIVO ==================== --> <section class="module-screen" id="module-report"> <div class="module-header"> <div> <div class="section-kicker">Entrega executiva</div> <h2 class="section-title">Relatório Executivo</h2> <p class="section-description"> Gere relatório por cenário, use as premissas atuais ou compare os cenários estratégicos. </p> </div> </div> <div class="card report-control"> <div class="card-title"> <div> <h3>Configuração do Relatório</h3> <p>Escolha o cenário que será usado na síntese executiva.</p> </div> <div class="card-icon"><i class="fa-solid fa-file-pen"></i></div> </div> <div class="report-control-grid"> <div class="field"> <label for="reportScenarioSelect">Cenário do relatório</label> <select id="reportScenarioSelect"> <option value="current">Cenário atual / personalizado</option> <option value="conservador">Conservador</option> <option value="base" selected>Base</option> <option value="otimista">Otimista</option> </select> </div> <div> <div class="report-mode-list"> <button class="report-mode-btn active" id="reportSingleBtn" type="button">Relatório do cenário selecionado</button> <button class="report-mode-btn" id="reportCompareBtn" type="button">Comparar cenários no relatório</button> </div> <div class="control-actions"> <button class="btn btn-primary" id="generateReportBtn"> <i class="fa-solid fa-file-lines"></i> Gerar relatório do cenário selecionado </button> <button class="btn btn-gold" id="printReportBtn"> <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF </button> </div> </div> </div> <div class="alert warning" style="margin-top:16px;"> <strong>Aviso metodológico:</strong> este relatório é gerado a partir de premissas simuladas e editáveis e não substitui estudo técnico oficial. </div> </div> <div class="report-paper" id="reportPaper"></div> </section> <!-- ==================== METODOLOGIA E FONTES ==================== --> <section class="module-screen" id="module-methodology"> <div class="module-header"> <div> <div class="section-kicker">Credibilidade acadêmica</div> <h2 class="section-title">Metodologia e Fontes</h2> <p class="section-description"> Explica objetivo, relação com o TCC, tipos de dados, fórmulas, Índice ViaNexo, limitações e fontes sugeridas. </p> </div> </div> <div class="grid grid-3"> <div class="card"> <div class="card-title"> <div> <h3>Objetivo do modelo</h3> <p>Finalidade acadêmica.</p> </div> <div class="card-icon"><i class="fa-solid fa-bullseye"></i></div> </div> <p class="muted"> Apoiar a análise dos impactos logísticos, econômicos, ambientais, operacionais e territoriais da ferrovia no transporte de cargas em Jundiaí. </p> </div> <div class="card"> <div class="card-title"> <div> <h3>Limites do estudo</h3> <p>Transparência metodológica.</p> </div> <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div> </div> <p class="muted"> Este sistema é um protótipo acadêmico de apoio à decisão. Os resultados apresentados dependem das premissas inseridas e não substituem estudos técnicos oficiais de engenharia, concessão, demanda, licenciamento ou viabilidade econômica. </p> </div> <div class="card"> <div class="card-title"> <div> <h3>Tipos de dados</h3> <p>Oficiais, estimados e simulados.</p> </div> <div class="card-icon"><i class="fa-solid fa-database"></i></div> </div> <p class="muted"> Dados oficiais só devem ser considerados com fonte validada. Dados estimados são premissas. Dados simulados são resultados calculados pelo sistema. </p> </div> </div> <div class="card" style="margin-top:16px;"> <div class="card-title"> <div> <h3>Fórmulas implementadas</h3> <p>Base matemática do simulador.</p> </div> <div class="card-icon"><i class="fa-solid fa-square-root-variable"></i></div> </div> <div class="method-grid" id="formulaGrid"></div> </div> <div class="card" style="margin-top:16px;"> <div class="card-title"> <div> <h3>Fontes sugeridas para evolução</h3> <p>Não são usadas como dados oficiais nesta versão.</p> </div> <div class="card-icon"><i class="fa-solid fa-book"></i></div> </div> <div class="table-wrap"> <table> <thead> <tr> <th>Fonte sugerida</th> <th>Uso recomendado</th> <th>Observação</th> </tr> </thead> <tbody id="sourceTable"></tbody> </table> </div> </div> </section> </div> </main> </div> </section> <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script> /* ==================== ESTADO GLOBAL ==================== */ const BASE_YEAR = 2026; const state = { scenario: "base", activeModule: "initialization", results: null, charts: {}, map: null, reportMode: "single", reportScenario: "base", initTarget: "executive", initScenario: "base" }; /* ==================== DADOS E PREMISSAS ==================== */ const inputIds = [ "volumeMensal", "distanciaMedia", "migracaoFerroviaria", "custoRodoviario", "custoFerroviario", "tempoRodoviario", "tempoFerroviario", "investimentoEstimado", "fatorRodoviario", "fatorFerroviario", "horizonteProjecao", "crescimentoDemanda", "riscoInstitucional", "riscoFinanceiro", "riscoAmbiental", "riscoOperacional" ]; const scenarios = {
+            conservador: {
+                label: "Conservador",
+                description: "Menor migração ferroviária, menor economia projetada e maior cautela institucional.",
+                volumeMensal: 700000,
+                distanciaMedia: 72,
+                migracaoFerroviaria: 22,
+                custoRodoviario: 0.33,
+                custoFerroviario: 0.22,
+                tempoRodoviario: 5.8,
+                tempoFerroviario: 4.7,
+                investimentoEstimado: 1200000000,
+                fatorRodoviario: 0.09,
+                fatorFerroviario: 0.030,
+                horizonteProjecao: 2040,
+                crescimentoDemanda: 1.4,
+                riscoInstitucional: 3,
+                riscoFinanceiro: 3,
+                riscoAmbiental: 2,
+                riscoOperacional: 3
+            },
+            base: {
+                label: "Base",
+                description: "Cenário intermediário usado como referência principal para apresentação do TCC.",
+                volumeMensal: 900000,
+                distanciaMedia: 80,
+                migracaoFerroviaria: 35,
+                custoRodoviario: 0.32,
+                custoFerroviario: 0.18,
+                tempoRodoviario: 5.5,
+                tempoFerroviario: 3.4,
+                investimentoEstimado: 1200000000,
+                fatorRodoviario: 0.09,
+                fatorFerroviario: 0.025,
+                horizonteProjecao: 2050,
+                crescimentoDemanda: 2.5,
+                riscoInstitucional: 2,
+                riscoFinanceiro: 2,
+                riscoAmbiental: 2,
+                riscoOperacional: 2
+            },
+            otimista: {
+                label: "Otimista",
+                description: "Maior migração ferroviária, porém com premissas moderadas para preservar credibilidade técnica.",
+                volumeMensal: 1150000,
+                distanciaMedia: 90,
+                migracaoFerroviaria: 45,
+                custoRodoviario: 0.35,
+                custoFerroviario: 0.21,
+                tempoRodoviario: 5.9,
+                tempoFerroviario: 3.5,
+                investimentoEstimado: 1350000000,
+                fatorRodoviario: 0.09,
+                fatorFerroviario: 0.023,
+                horizonteProjecao: 2050,
+                crescimentoDemanda: 2.9,
+                riscoInstitucional: 2,
+                riscoFinanceiro: 3,
+                riscoAmbiental: 2,
+                riscoOperacional: 3
+            }
+        }; const riskDefinitions = [ { key: "institucional", label: "Risco institucional", input: "riscoInstitucional", justification: "Depende de articulação entre órgãos públicos, concessionárias, operadores logísticos e agentes regionais.", action: "Formalizar governança, validar responsabilidades e documentar premissas institucionais." }, { key: "financeiro", label: "Risco financeiro", input: "riscoFinanceiro", justification: "Investimentos elevados podem afetar atratividade, priorização e retorno do projeto.", action: "Testar sensibilidade de investimento, demanda migrável, custos e fontes de financiamento." }, { key: "ambiental", label: "Risco ambiental", input: "riscoAmbiental", justification: "Intervenções logísticas e ferroviárias podem exigir estudos ambientais e medidas de mitigação.", action: "Considerar licenciamento, impactos locais e critérios ambientais desde as etapas iniciais." }, { key: "operacional", label: "Risco operacional", input: "riscoOperacional", justification: "A eficiência depende de terminais, janelas operacionais, capacidade da malha e integração com o transporte complementar.", action: "Validar gargalos, capacidade operacional e compatibilidade com o fluxo de cargas." }, { key: "urbano", label: "Risco urbano", fixed: 2, justification: "A relação entre ferrovia e cidade pode envolver travessias, ruído, circulação urbana e uso do solo.", action: "Avaliar impactos urbanos e propor mitigação para áreas sensíveis." }, { key: "tecnico", label: "Risco técnico", fixed: 2, justification: "A solução depende de compatibilidade entre infraestrutura, operação ferroviária, terminais e demanda.", action: "Produzir estudos técnicos complementares e validar premissas com especialistas." }, { key: "integracao", label: "Risco de integração com terminais e malha", fixed: 3, justification: "A migração ferroviária depende da conexão com terminais, áreas de carga e malha existente.", action: "Mapear pontos de transbordo, integração intermodal e capacidade de atendimento." } ]; const mapPoints = [ { name: "Jundiaí", lat: -23.1857, lng: -46.8978, type: "Centro do estudo", role: "Polo central do estudo, com relevância logística, conexão regional e potencial de articulação entre transporte ferroviário e rodoviário." }, { name: "Várzea Paulista", lat: -23.2114, lng: -46.8283, type: "Cidade de influência", role: "Município próximo ao eixo regional, relevante para entender continuidade territorial e impactos logísticos indiretos." }, { name: "Campo Limpo Paulista", lat: -23.2064, lng: -46.7849, type: "Cidade de influência", role: "Cidade associada à continuidade territorial e operacional do eixo analisado." }, { name: "Louveira", lat: -23.0864, lng: -46.9506, type: "Polo logístico regional", role: "Polo logístico e industrial regional relevante para análise de carga e conexão com centros de distribuição." }, { name: "Campinas", lat: -22.9056, lng: -47.0608, type: "Conexão regional", role: "Referência regional para compreender integração logística ampliada." }, { name: "Perus / São Paulo", lat: -23.4079, lng: -46.7523, type: "Conexão metropolitana", role: "Ponto de referência metropolitano para visualizar conexão regional e articulação com São Paulo." } ]; const modalRows = [ { criterio: "Custo", rodoviario: "Médio ou alto em grandes volumes", ferroviario: "Mais competitivo em escala", intermodal: "Equilíbrio entre custo e alcance", vianexo: "Redução simulada conforme migração" }, { criterio: "Tempo", rodoviario: "Mais direto e flexível", ferroviario: "Depende de janelas e terminais", intermodal: "Depende da integração", vianexo: "Redução estimada pelo cenário" }, { criterio: "Capacidade", rodoviario: "Limitada por frota e vias", ferroviario: "Alta capacidade por composição", intermodal: "Alta com coordenação", vianexo: "Melhor para carga migrável" }, { criterio: "Emissão", rodoviario: "Maior emissão relativa", ferroviario: "Menor emissão por t.km", intermodal: "Redução parcial", vianexo: "CO₂ Evitado calculado" }, { criterio: "Confiabilidade", rodoviario: "Sujeito a trânsito e acidentes", ferroviario: "Boa com operação planejada", intermodal: "Depende de sincronização", vianexo: "Exige controle operacional" }, { criterio: "Escalabilidade", rodoviario: "Cresce com frota", ferroviario: "Forte para grandes fluxos", intermodal: "Escalável com terminais", vianexo: "Depende de capacidade regional" }, { criterio: "Capilaridade", rodoviario: "Alta capilaridade", ferroviario: "Baixa capilaridade direta", intermodal: "Combina alcance e escala", vianexo: "Requer integração com distribuição rodoviária" }, { criterio: "Risco operacional", rodoviario: "Distribuído na malha viária", ferroviario: "Concentrado na malha e terminais", intermodal: "Compartilhado", vianexo: "Monitorado na matriz de risco" } ]; const modalScores = { labels: ["Custo", "Tempo", "Capacidade", "Emissão", "Confiab.", "Escala", "Capilar.", "Risco"], rodoviario: [58, 82, 52, 45, 62, 58, 94, 62], ferroviario: [88, 70, 94, 92, 82, 93, 42, 72], intermodal: [78, 76, 86, 80, 78, 88, 82, 78], vianexo: [84, 79, 89, 87, 80, 90, 76, 76] }; const timelineItems = [ { title: "Levantamento de dados", text: "Organização de fontes, delimitação territorial e definição das variáveis logísticas." }, { title: "Estudos de demanda", text: "Validação da demanda migrável, perfil de cargas e potenciais fluxos regionais." }, { title: "Validação institucional", text: "Alinhamento com agentes públicos, operadores, concessionárias e partes envolvidas." }, { title: "Análise ambiental", text: "Avaliação de impactos, fatores de emissão e possíveis medidas de mitigação." }, { title: "Planejamento de integração logística", text: "Mapeamento de terminais, transbordo, distribuição rodoviária complementar e gargalos." }, { title: "Projeto técnico", text: "Aprofundamento de engenharia, capacidade operacional e requisitos de infraestrutura." }, { title: "Implantação de infraestrutura", text: "Etapa conceitual de execução de obras, adequações e integração de sistemas." }, { title: "Operação assistida", text: "Acompanhamento inicial, ajustes operacionais e validação de desempenho." }, { title: "Monitoramento de resultados", text: "Medição de economia, emissões, tempo, riscos e impactos logísticos reais." } ]; const formulas = [ ["Carga migrada", "carga_migrada = volume_mensal × percentual_migracao"], ["Custo rodoviário", "custo_rodoviario = carga_migrada × distancia_media × custo_rodoviario_tkm"], ["Custo ferroviário", "custo_ferroviario = carga_migrada × distancia_media × custo_ferroviario_tkm"], ["Economia mensal", "economia_mensal = custo_rodoviario - custo_ferroviario"], ["Economia Anual", "economia_anual = economia_mensal × 12"], ["Economia acumulada", "economia_acumulada = soma da economia anual projetada até o horizonte informado"], ["Payback", "payback = investimento_estimado / economia_anual"], ["Emissão rodoviária", "emissao_rodoviaria = carga_migrada × distancia_media × fator_emissao_rodoviario"], ["Emissão ferroviária", "emissao_ferroviaria = carga_migrada × distancia_media × fator_emissao_ferroviario"], ["CO₂ Evitado", "co2_evitado = emissao_rodoviaria - emissao_ferroviaria"], ["Redução de tempo", "reducao_tempo = ((tempo_rodoviario - tempo_ferroviario) / tempo_rodoviario) × 100"], ["Índice ViaNexo", "índice = 30% economia + 20% CO₂ + 20% tempo + 15% risco + 15% payback"] ]; const sources = [ ["Prefeitura de Jundiaí", "Contexto urbano, planos, mapas e indicadores locais.", "Inserir somente dados com documento validado."], ["ANTT", "Regulação, concessões, ferrovia e transporte terrestre.", "Usar para fundamentação técnica e regulatória."], ["MRS Logística", "Contexto ferroviário, operação e materiais institucionais.", "Não afirmar dado operacional sem fonte pública ou validação."], ["Documentos públicos ferroviários", "Infraestrutura, concessões, transporte de cargas e integração regional.", "Verificar data, fonte e escopo do documento."], ["Estudos de emissão por modal", "Fatores de emissão e comparação ambiental.", "Substituir premissas por fatores documentados."], ["Materiais acadêmicos", "Logística ferroviária, intermodalidade e planejamento de transportes.", "Usar para reforçar metodologia e revisão bibliográfica."] ]; const moduleMeta = {
+            initialization: {
+                title: "Inicialização do Sistema",
+                subtitle: "Escolha o cenário inicial e o caminho de análise.",
+                badge: "Entrada do sistema",
+                icon: "fa-power-off",
+                action: "Iniciar análise",
+                actionIcon: "fa-play",
+                actionType: "start"
+            },
+            executive: {
+                title: "Central Executiva Ferroviária",
+                subtitle: "Indicadores automáticos do cenário ativo para leitura executiva.",
+                badge: "Painel principal",
+                icon: "fa-chart-line",
+                action: "Gerar relatório",
+                actionIcon: "fa-file-lines",
+                actionType: "report"
+            },
+            simulator: {
+                title: "Simulador de Cenários",
+                subtitle: "Ajuste premissas de carga, custo, tempo, emissão e risco.",
+                badge: "Motor de cálculo",
+                icon: "fa-sliders",
+                action: "Recalcular",
+                actionIcon: "fa-calculator",
+                actionType: "recalculate"
+            },
+            map: {
+                title: "Mapa Regional e Cidades",
+                subtitle: "Representação territorial simplificada do recorte Jundiaí e região.",
+                badge: "Território",
+                icon: "fa-map-location-dot",
+                action: "Recarregar mapa",
+                actionIcon: "fa-map",
+                actionType: "map"
+            },
+            modals: {
+                title: "Comparação Modal",
+                subtitle: "Leitura comparativa entre rodoviário, ferroviário, intermodal e ViaNexo.",
+                badge: "Análise modal",
+                icon: "fa-scale-balanced",
+                action: "Atualizar gráfico",
+                actionIcon: "fa-chart-column",
+                actionType: "charts"
+            },
+            scenarios: {
+                title: "Cenários Estratégicos",
+                subtitle: "Compare Conservador, Base e Otimista para avaliar sensibilidade.",
+                badge: "Cenários",
+                icon: "fa-layer-group",
+                action: "Comparar relatório",
+                actionIcon: "fa-table",
+                actionType: "compareReport"
+            },
+            investments: {
+                title: "Investimentos e Payback",
+                subtitle: "Retorno simples, sensibilidade e cautela financeira do cenário ativo.",
+                badge: "Análise financeira",
+                icon: "fa-business-time",
+                action: "Gerar relatório",
+                actionIcon: "fa-file-lines",
+                actionType: "report"
+            },
+            economic: {
+                title: "Impacto Econômico",
+                subtitle: "Analise economia mensal, anual e acumulada do cenário ativo.",
+                badge: "Economia",
+                icon: "fa-sack-dollar",
+                action: "Atualizar leitura",
+                actionIcon: "fa-rotate",
+                actionType: "recalculate"
+            },
+            environment: {
+                title: "Impacto Ambiental",
+                subtitle: "Estime emissões por modal e CO₂ Evitado com base nas premissas.",
+                badge: "Ambiental",
+                icon: "fa-leaf",
+                action: "Atualizar gráfico",
+                actionIcon: "fa-chart-line",
+                actionType: "charts"
+            },
+            risks: {
+                title: "Riscos e Viabilidade",
+                subtitle: "Matriz de riscos, recomendação e ações mitigadoras.",
+                badge: "Riscos",
+                icon: "fa-triangle-exclamation",
+                action: "Atualizar riscos",
+                actionIcon: "fa-shield-halved",
+                actionType: "recalculate"
+            },
+            timeline: {
+                title: "Cronograma e Implantação",
+                subtitle: "Etapas conceituais para organização do estudo e evolução técnica.",
+                badge: "Cronograma",
+                icon: "fa-timeline",
+                action: "Atualizar gráfico",
+                actionIcon: "fa-chart-bar",
+                actionType: "charts"
+            },
+            assistant: {
+                title: "Assistente Técnico ViaNexo",
+                subtitle: "Interpretação automática baseada nas premissas do simulador.",
+                badge: "Diagnóstico técnico",
+                icon: "fa-microchip",
+                action: "Atualizar leitura",
+                actionIcon: "fa-rotate",
+                actionType: "recalculate"
+            },
+            report: {
+                title: "Relatório Executivo",
+                subtitle: "Gere relatório por cenário ou compare cenários.",
+                badge: "Entrega executiva",
+                icon: "fa-file-lines",
+                action: "Imprimir / PDF",
+                actionIcon: "fa-print",
+                actionType: "print"
+            },
+            methodology: {
+                title: "Metodologia e Fontes",
+                subtitle: "Entenda fórmulas, limites, dados simulados e fontes sugeridas.",
+                badge: "Metodologia",
+                icon: "fa-book-open",
+                action: "Abrir relatório",
+                actionIcon: "fa-file-lines",
+                actionType: "report"
+            }
+        }; /* ==================== UTILITÁRIOS ==================== */ function el(id) { return document.getElementById(id); } function getValue(id) { const target = el(id); if (!target) { return 0; } const value = Number(target.value); return Number.isFinite(value) ? value : 0; } function setText(id, value) { const target = el(id); if (target) { target.textContent = value; } } function formatCurrency(value, compact = false) { if (compact) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(value || 0); } return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(value || 0); } function formatNumber(value, decimals = 0) { return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value || 0); } function formatPercent(value, decimals = 1) { return `${formatNumber(value || 0, decimals)}%`; } function formatYears(value) { if (!Number.isFinite(value) || value <= 0) { return "Não viável"; } return `${formatNumber(value, 1)} anos`; }
+
+        function getPaybackCaution(results) {
+            const payback = results.payback;
+            const scenarioName = String(results.scenarioLabel || "").toLowerCase();
+            const isOptimistic = scenarioName.includes("otimista");
+
+            if (!Number.isFinite(payback) || payback <= 0) {
+                return {
+                    label: "Sem retorno operacional estimado",
+                    note: "A economia anual simulada não compensa o investimento nas premissas atuais.",
+                    className: "danger",
+                    width: "92%",
+                    alert: "O cenário não indica payback simples operacional viável nas premissas atuais."
+                };
+            }
+
+            if (payback <= 10) {
+                return {
+                    label: "Atrativo, mas depende de validação das premissas",
+                    note: isOptimistic
+                        ? "O resultado é sensível a premissas favoráveis de migração ferroviária, economia operacional e capacidade logística."
+                        : "O resultado deve ser lido como referência comparativa, não como promessa financeira.",
+                    className: "success",
+                    width: "38%",
+                    alert: isOptimistic
+                        ? "Este payback simples operacional depende de premissas favoráveis. Recomenda-se validar demanda, capacidade da malha, custos completos e riscos de execução antes de qualquer conclusão."
+                        : "Mesmo com payback menor, o indicador não substitui estudo financeiro completo."
+                };
+            }
+
+            if (payback <= 25) {
+                return {
+                    label: "Moderado, exige cautela financeira",
+                    note: isOptimistic
+                        ? "Mesmo no cenário otimista, o retorno simples operacional depende de premissas favoráveis e deve ser validado."
+                        : "O retorno simples operacional precisa ser analisado junto com riscos, investimento e demanda migrável.",
+                    className: "warning",
+                    width: "66%",
+                    alert: isOptimistic
+                        ? "Este payback simples operacional depende de premissas favoráveis de migração ferroviária, economia operacional e capacidade logística. Recomenda-se validar os dados antes de qualquer conclusão."
+                        : "O menor payback não significa automaticamente maior viabilidade. É necessário avaliar riscos, capacidade operacional, demanda migrável e custos não incluídos no modelo."
+                };
+            }
+
+            return {
+                label: "Elevado, exige revisão de investimento e demanda",
+                note: "O cenário indica retorno longo e deve ser tratado com cautela técnica.",
+                className: "danger",
+                width: "88%",
+                alert: "Payback simples elevado. Revise premissas de investimento, demanda migrável, custos por tonelada-quilômetro e riscos de implantação."
+            };
+        }
+
+        function animateNumber(id, targetValue, suffix = "", decimals = 0) {
+            const target = el(id);
+
+            if (!target) {
+                return;
+            }
+
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reducedMotion || !Number.isFinite(Number(targetValue))) {
+                target.textContent = `${formatNumber(targetValue, decimals)}${suffix}`;
+                return;
+            }
+
+            const start = 0;
+            const end = Number(targetValue);
+            const duration = 720;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const value = start + (end - start) * eased;
+                target.textContent = `${formatNumber(value, decimals)}${suffix}`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        function animateScoreCircle(circleId, value) {
+            const circle = el(circleId);
+
+            if (!circle) {
+                return;
+            }
+
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reducedMotion) {
+                circle.style.setProperty("--score", value);
+                return;
+            }
+
+            let current = 0;
+            const duration = 840;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                current = value * eased;
+                circle.style.setProperty("--score", current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+ function clamp(value, min, max) { return Math.min(Math.max(value, min), max); } function riskLabel(level) { const labels = { 1: "Baixo", 2: "Médio", 3: "Alto", 4: "Crítico" }; return labels[Number(level)] || "Médio"; } function riskBadge(level) { const numeric = Number(level); if (numeric <= 1) { return "success"; } if (numeric === 2) { return "warning"; } return "danger"; } function getInputs() { return { volumeMensal: getValue("volumeMensal"), distanciaMedia: getValue("distanciaMedia"), migracaoFerroviaria: getValue("migracaoFerroviaria"), custoRodoviario: getValue("custoRodoviario"), custoFerroviario: getValue("custoFerroviario"), tempoRodoviario: getValue("tempoRodoviario"), tempoFerroviario: getValue("tempoFerroviario"), investimentoEstimado: getValue("investimentoEstimado"), fatorRodoviario: getValue("fatorRodoviario"), fatorFerroviario: getValue("fatorFerroviario"), horizonteProjecao: getValue("horizonteProjecao"), crescimentoDemanda: getValue("crescimentoDemanda"), riscoInstitucional: getValue("riscoInstitucional"), riscoFinanceiro: getValue("riscoFinanceiro"), riscoAmbiental: getValue("riscoAmbiental"), riscoOperacional: getValue("riscoOperacional") }; } /* ==================== CÁLCULOS ==================== */ function calculateProjectedAccumulated(baseAnnual, horizonYear, growthRate) { const years = Math.max(1, horizonYear - BASE_YEAR + 1); let total = 0; for (let year = 0; year < years; year += 1) { total += baseAnnual * Math.pow(1 + growthRate / 100, year); } return total; } function buildProjection(baseAnnual, horizonYear, growthRate) { const years = Math.max(1, horizonYear - BASE_YEAR + 1); const data = []; let total = 0; for (let index = 0; index < years; index += 1) { const year = BASE_YEAR + index; total += baseAnnual * Math.pow(1 + growthRate / 100, index); data.push({ year, value: total }); } return data; } function buildRiskList(input) { return riskDefinitions.map((risk) => { const level = risk.input ? Number(input[risk.input]) : Number(risk.fixed); return { ...risk, level }; }); } function calculate(input, scenarioLabel) { const migrationRate = input.migracaoFerroviaria / 100; const cargaMigrada = input.volumeMensal * migrationRate; const custoRodoviarioTotal = cargaMigrada * input.distanciaMedia * input.custoRodoviario; const custoFerroviarioTotal = cargaMigrada * input.distanciaMedia * input.custoFerroviario; const economiaMensal = custoRodoviarioTotal - custoFerroviarioTotal; const economiaAnual = economiaMensal * 12; const economiaAcumulada = calculateProjectedAccumulated(economiaAnual, input.horizonteProjecao, input.crescimentoDemanda); const payback = economiaAnual > 0 ? input.investimentoEstimado / economiaAnual : Infinity; const emissaoRodoviariaKg = cargaMigrada * input.distanciaMedia * input.fatorRodoviario; const emissaoFerroviariaKg = cargaMigrada * input.distanciaMedia * input.fatorFerroviario; const co2EvitadoKg = emissaoRodoviariaKg - emissaoFerroviariaKg; const emissaoRodoviariaTon = emissaoRodoviariaKg / 1000; const emissaoFerroviariaTon = emissaoFerroviariaKg / 1000; const co2EvitadoTonMes = co2EvitadoKg / 1000; const co2EvitadoTonAno = co2EvitadoTonMes * 12; const co2Acumulado = calculateProjectedAccumulated(co2EvitadoTonAno, input.horizonteProjecao, input.crescimentoDemanda); const reducaoTempo = input.tempoRodoviario > 0 ? ((input.tempoRodoviario - input.tempoFerroviario) / input.tempoRodoviario) * 100 : 0; const riskList = buildRiskList(input); const riskAverage = riskList.reduce((total, risk) => total + risk.level, 0) / riskList.length; const mainRisk = [...riskList].sort((a, b) => b.level - a.level)[0]; const indice = calculateViaNexoIndex({ economiaAnual, investimentoEstimado: input.investimentoEstimado, emissaoRodoviariaTon, co2EvitadoTonMes, reducaoTempo, riskAverage, payback }); const classification = classifyIndex(indice); const recommendation = buildRecommendation(indice, payback, mainRisk.level); const competitiveness = indice >= 82 ? "Alta" : indice >= 68 ? "Média/alta" : indice >= 52 ? "Média" : "Baixa"; return { scenarioLabel, input, cargaMigrada, custoRodoviarioTotal, custoFerroviarioTotal, economiaMensal, economiaAnual, economiaAcumulada, payback, emissaoRodoviariaTon, emissaoFerroviariaTon, co2EvitadoTonMes, co2EvitadoTonAno, co2Acumulado, reducaoTempo, riskList, riskAverage, mainRisk, indice, classification, recommendation, competitiveness, sensitivity: input.investimentoEstimado > 0 ? economiaAnual / input.investimentoEstimado * 100 : 0 }; } /* ==================== ÍNDICE VIANEXO ==================== */ function calculateViaNexoIndex(data) { const economyRatio = data.investimentoEstimado > 0 ? data.economiaAnual / data.investimentoEstimado : 0; const economyScore = clamp(economyRatio * 850, 0, 100); const co2Percent = data.emissaoRodoviariaTon > 0 ? data.co2EvitadoTonMes / data.emissaoRodoviariaTon * 100 : 0; const co2Score = clamp(co2Percent * 1.25, 0, 100); const timeScore = clamp(data.reducaoTempo * 2.4, 0, 100); const riskScore = clamp(120 - data.riskAverage * 24, 0, 100); let paybackScore = 0; if (Number.isFinite(data.payback)) { if (data.payback <= 3) { paybackScore = 100; } else if (data.payback <= 6) { paybackScore = 82; } else if (data.payback <= 10) { paybackScore = 62; } else if (data.payback <= 15) { paybackScore = 42; } else { paybackScore = 22; } } const index = economyScore * 0.30 + co2Score * 0.20 + timeScore * 0.20 + riskScore * 0.15 + paybackScore * 0.15; return Math.round(clamp(index, 0, 100)); } function classifyIndex(index) { if (index >= 82) { return "Alta prioridade estratégica"; } if (index >= 68) { return "Viável com atenção"; } if (index >= 52) { return "Viável sob condições"; } return "Baixa atratividade no cenário atual"; } function buildRecommendation(index, payback, mainRiskLevel) { if (index >= 82 && payback <= 6 && mainRiskLevel <= 3) { return "Alta prioridade estratégica"; } if (index >= 68) { return "Viável com atenção"; } if (index >= 52) { return "Viável sob condições"; } return "Baixa atratividade no cenário atual"; } function scenarioResults(key) { return calculate(scenarios[key], scenarios[key].label); } function getReportResult() { if (state.reportScenario === "current") { const scenarioLabel = state.scenario === "personalizado" ? "Atual / Personalizado" : `${scenarios[state.scenario].label} atual`; return calculate(getInputs(), scenarioLabel); } return scenarioResults(state.reportScenario); } /* ==================== SIDEBAR E NAVEGAÇÃO ==================== */ function enterApp(moduleName = "initialization") { el("homeScreen").classList.remove("active"); el("appScreen").classList.add("active"); showModule(moduleName || "initialization"); setTimeout(() => { if (state.map) { state.map.invalidateSize(); } }, 250); } function backHome() { el("appScreen").classList.remove("active"); el("homeScreen").classList.add("active"); closeMobileSidebar(); window.scrollTo({ top: 0, behavior: "smooth" }); } function showModule(moduleName) { state.activeModule = moduleName; document.querySelectorAll(".module-screen").forEach((screen) => { screen.classList.toggle("active", screen.id === `module-${moduleName}`); }); document.querySelectorAll(".module-btn").forEach((button) => { button.classList.toggle("active", button.dataset.module === moduleName); }); updateTopbar(moduleName); if (moduleName === "map") { initMap(); setTimeout(() => { if (state.map) { state.map.invalidateSize(); } }, 300); } if (moduleName === "report") { generateReportFromSelection(); } setTimeout(() => { updateActiveCharts(); }, 80); if (window.innerWidth <= 980) { closeMobileSidebar(); } } function updateTopbar(moduleName) { const meta = moduleMeta[moduleName] || moduleMeta.executive; const topbarIcon = el("topbarIcon"); const topbarBadge = el("topbarBadge"); const actionBtn = el("topbarActionBtn"); setText("topbarTitle", meta.title); setText("topbarSubtitle", meta.subtitle); topbarIcon.innerHTML = `<i class="fa-solid ${meta.icon}"></i>`; topbarBadge.innerHTML = `<i class="fa-solid ${meta.icon}"></i> ${meta.badge}`; if (state.results) { setText("topbarMetricOne", `Cenário: ${state.results.scenarioLabel}`); setText("topbarMetricTwo", `Índice: ${state.results.indice}`); } actionBtn.innerHTML = `<i class="fa-solid ${meta.actionIcon}"></i> ${meta.action}`; actionBtn.dataset.actionType = meta.actionType; } function toggleSidebarCollapsed() { const collapsed = !document.body.classList.contains("sidebar-collapsed"); document.body.classList.toggle("sidebar-collapsed", collapsed); const button = el("sidebarCollapseBtn"); button.setAttribute("aria-expanded", String(!collapsed)); button.setAttribute("aria-label", collapsed ? "Expandir menu lateral" : "Recolher menu lateral"); button.innerHTML = collapsed ? '<i class="fa-solid fa-angles-right"></i>' : '<i class="fa-solid fa-angles-left"></i>'; localStorage.setItem("vianexo_sidebar_collapsed", collapsed ? "true" : "false"); } function loadSidebarPreference() { const collapsed = localStorage.getItem("vianexo_sidebar_collapsed") === "true"; if (collapsed && window.innerWidth > 980) { document.body.classList.add("sidebar-collapsed"); el("sidebarCollapseBtn").setAttribute("aria-expanded", "false"); el("sidebarCollapseBtn").setAttribute("aria-label", "Expandir menu lateral"); el("sidebarCollapseBtn").innerHTML = '<i class="fa-solid fa-angles-right"></i>'; } } function openMobileSidebar() { el("sidebar").classList.add("open"); el("sidebarOverlay").classList.add("open"); el("menuToggle").setAttribute("aria-expanded", "true"); } function closeMobileSidebar() { el("sidebar").classList.remove("open"); el("sidebarOverlay").classList.remove("open"); el("menuToggle").setAttribute("aria-expanded", "false"); } /* ==================== ATUALIZAÇÃO DA INTERFACE ==================== */ function recalculate() { const scenarioLabel = state.scenario === "personalizado" ? "Personalizado" : scenarios[state.scenario].label; state.results = calculate(getInputs(), scenarioLabel); updateDashboard(state.results); updateSimulator(state.results); updateInvestments(state.results); updateEconomic(state.results); updateEnvironmental(state.results); updateRisks(state.results); updateAssistant(state.results); updateInitializationSummary(); updateScenarioCards(); updateScenarioComparisonTable(); updatePaybackComparisonTable(); updateTopbar(state.activeModule); if (state.activeModule === "report") { generateReportFromSelection(); } updateActiveCharts(); saveLastToStorage(); } function updateDashboard(results) {
+            animateNumber("homeIndexValue", results.indice, "", 0);
+            setText("homeClassification", results.classification);
+            setText("homeScenario", results.scenarioLabel);
+            setText("homeRisk", results.mainRisk.label.replace("Risco ", ""));
+            setText("homeAnnualSaving", formatCurrency(results.economiaAnual, true));
+            setText("homeCo2Year", `${formatNumber(results.co2EvitadoTonAno)} t`);
+            setText("homePayback", formatYears(results.payback));
+            setText("homeMiniScenario", results.scenarioLabel);
+
+            animateNumber("kpiIndex", results.indice, "", 0);
+            setText("kpiClassification", results.classification);
+            setText("kpiAnnualSaving", formatCurrency(results.economiaAnual, true));
+            setText("kpiCo2Year", `${formatNumber(results.co2EvitadoTonAno)} t`);
+            setText("kpiPayback", formatYears(results.payback));
+            setText("kpiTimeReduction", formatPercent(results.reducaoTempo));
+            setText("kpiMigratedCargo", `${formatNumber(results.cargaMigrada)} t`);
+            setText("kpiScenario", results.scenarioLabel);
+            setText("kpiMainRisk", results.mainRisk.label.replace("Risco ", ""));
+            setText("kpiRiskNote", results.mainRisk.justification);
+            setText("executiveRecommendation", results.recommendation);
+            animateNumber("appIndexValue", results.indice, "", 0);
+
+            animateScoreCircle("homeIndexCircle", results.indice);
+            animateScoreCircle("appIndexCircle", results.indice);
+
+            const interpretation = `${results.scenarioLabel}: ${results.classification}. O cenário indica economia anual estimada de ${formatCurrency(results.economiaAnual)}, redução aproximada de ${formatNumber(results.co2EvitadoTonAno)} toneladas de CO₂ por ano e payback simples operacional de ${formatYears(results.payback)}. A viabilidade depende da validação da demanda migrável, integração com terminais, capacidade operacional e mitigação dos riscos institucionais, ambientais e operacionais.`;
+
+            setText("executiveInterpretation", interpretation);
+        }
+
+        function updateSimulator(results) { setText("resCargoMigrada", `${formatNumber(results.cargaMigrada)} t/mês`); setText("resCustoRodoviario", formatCurrency(results.custoRodoviarioTotal)); setText("resCustoFerroviario", formatCurrency(results.custoFerroviarioTotal)); setText("resEconomiaMensal", formatCurrency(results.economiaMensal)); setText("resEconomiaAnual", formatCurrency(results.economiaAnual)); setText("resEconomiaAcumulada", formatCurrency(results.economiaAcumulada)); setText("resCo2Ano", `${formatNumber(results.co2EvitadoTonAno)} t`); setText("resClassificacao", results.classification); const alerts = []; if (results.economiaMensal <= 0) { alerts.push({ type: "danger", title: "Economia negativa", text: "O cenário atual não apresenta redução de custo frente ao modal rodoviário." }); } else { alerts.push({ type: "success", title: "Economia positiva", text: "As premissas atuais indicam redução de custo logístico na carga migrada." }); } if (results.payback > 10 || !Number.isFinite(results.payback)) { alerts.push({ type: "warning", title: "Payback simples elevado", text: "O retorno financeiro exige maior validação de investimento, demanda e custos." }); } if (results.reducaoTempo < 0) { alerts.push({ type: "warning", title: "Tempo ferroviário superior", text: "A migração pode aumentar o tempo caso a integração operacional não seja eficiente." }); } if (results.input.migracaoFerroviaria > 50) { alerts.push({ type: "warning", title: "Alta migração ferroviária", text: "Percentuais elevados exigem validação de capacidade operacional e terminais." }); } if (results.mainRisk.level >= 3) { alerts.push({ type: "warning", title: "Risco relevante", text: `${results.mainRisk.label} está classificado como ${riskLabel(results.mainRisk.level)}.` }); } el("simAlerts").innerHTML = alerts.map((alert) => ` <div class="alert ${alert.type}"> <strong>${alert.title}:</strong> ${alert.text} </div> `).join(""); } function updateInvestments(results) {
+            const caution = getPaybackCaution(results);
+
+            setText("invInvestment", formatCurrency(results.input.investimentoEstimado, true));
+            setText("invAnnualSaving", formatCurrency(results.economiaAnual, true));
+            setText("invPayback", formatYears(results.payback));
+            setText("invSensitivity", formatPercent(results.sensitivity));
+            setText("invPaybackType", "Payback simples operacional");
+            setText("invCaution", caution.label);
+            setText("invCautionNote", caution.note);
+
+            const meter = el("paybackCautionMeter");
+
+            if (meter) {
+                meter.style.setProperty("--caution-width", caution.width);
+            }
+
+            if (el("paybackInterpretation")) {
+                el("paybackInterpretation").innerHTML = `
+                    O payback simples operacional indica em quantos anos a economia anual simulada compensaria o investimento estimado.
+                    Como o modelo usa premissas acadêmicas, esse indicador deve ser lido como referência comparativa entre cenários,
+                    não como previsão financeira oficial ou promessa de retorno real.
+                `;
+            }
+
+            if (el("paybackScenarioAlert")) {
+                el("paybackScenarioAlert").className = `alert ${caution.className}`;
+                el("paybackScenarioAlert").innerHTML = `<strong>Leitura de cautela:</strong> ${caution.alert}`;
+            }
+
+            el("investmentAlert").innerHTML = `<strong>Limitação:</strong> o cálculo considera apenas economia operacional simulada e não inclui custos financeiros, tributários, ambientais, regulatórios, manutenção, desapropriação, implantação completa ou riscos de execução.`;
+        }
+
+        function updateEconomic(results) { setText("ecoMonthly", formatCurrency(results.economiaMensal, true)); setText("ecoAnnual", formatCurrency(results.economiaAnual, true)); setText("ecoAccumulated", formatCurrency(results.economiaAcumulada, true)); setText("ecoCompetitiveness", results.competitiveness); } function updateEnvironmental(results) { setText("ambRoadEmission", `${formatNumber(results.emissaoRodoviariaTon)} t`); setText("ambRailEmission", `${formatNumber(results.emissaoFerroviariaTon)} t`); setText("ambCo2Avoided", `${formatNumber(results.co2EvitadoTonAno)} t`); setText("ambCo2Accumulated", `${formatNumber(results.co2Acumulado)} t`); } function updateRisks(results) { setText("riskRecommendation", results.recommendation); setText("riskDominant", results.mainRisk.label.replace("Risco ", "")); const highRisks = results.riskList.filter((risk) => risk.level >= 3).length; const summary = highRisks === 0 ? "O cenário apresenta risco geral controlado, porém ainda depende de validação técnica, institucional e operacional antes de qualquer conclusão definitiva." : `O cenário apresenta ${highRisks} risco(s) em nível alto ou crítico. A recomendação é priorizar validações técnicas, ambientais, institucionais e operacionais antes de ampliar a atratividade do projeto.`; setText("riskSummary", summary); el("riskCards").innerHTML = results.riskList.map((risk) => ` <div class="risk-card"> <div class="risk-top"> <h4>${risk.label}</h4> <span class="badge ${riskBadge(risk.level)}">${riskLabel(risk.level)}</span> </div> <p><strong>Justificativa:</strong> ${risk.justification}</p> <p><strong>Ação recomendada:</strong> ${risk.action}</p> </div> `).join(""); } function updateAssistant(results) { const alerts = []; const diagnostic = []; const opportunities = []; const validations = []; if (results.payback > 10 || !Number.isFinite(results.payback)) { alerts.push({ title: "Payback simples elevado", text: "Recomenda-se revisar investimento, demanda migrável e custos por tonelada-quilômetro." }); } else { opportunities.push({ title: "Retorno financeiro controlado", text: `O payback simples estimado de ${formatYears(results.payback)} pode fortalecer a leitura econômica, desde que as premissas sejam validadas.` }); } if (results.co2EvitadoTonAno > 10000) { opportunities.push({ title: "Ganho ambiental relevante", text: "A redução de CO₂ fortalece a leitura ambiental do cenário, desde que os fatores de emissão sejam validados." }); } if (results.input.migracaoFerroviaria > 50) { alerts.push({ title: "Migração ferroviária elevada", text: "Migração acima de 50% exige análise de capacidade operacional, terminais e janelas de circulação." }); } if (results.mainRisk.level >= 3) { alerts.push({ title: "Risco prioritário", text: `${results.mainRisk.label} deve ser tratado como prioridade técnica no cenário atual.` }); } if (results.economiaAnual > 0) { opportunities.push({ title: "Oportunidade econômica", text: `O cenário indica economia anual estimada de ${formatCurrency(results.economiaAnual)}, condicionada à demanda migrável.` }); } diagnostic.push({ title: "Leitura do cenário", text: `O cenário ${results.scenarioLabel} apresenta classificação "${results.classification}" pelo Índice ViaNexo.` }); diagnostic.push({ title: "Dependência de premissas", text: "Os resultados dependem diretamente dos parâmetros informados no simulador, especialmente migração ferroviária, custo por t.km e investimento." }); diagnostic.push({ title: "Condição de viabilidade", text: "O cenário indica oportunidade logística, mas não comprova viabilidade definitiva sem estudos técnicos oficiais." }); validations.push({ title: "Demanda migrável", text: "Validar quais cargas realmente poderiam migrar do rodoviário para o ferroviário." }); validations.push({ title: "Capacidade da malha", text: "Analisar capacidade ferroviária, terminais, janelas operacionais e integração intermodal." }); validations.push({ title: "Fatores de emissão", text: "Substituir fatores simulados por referências técnicas documentadas quando disponíveis." }); validations.push({ title: "Custos completos", text: "Ampliar a análise com custos financeiros, tributários, implantação, manutenção e licenciamento." }); if (alerts.length === 0) { alerts.push({ title: "Sem alerta crítico", text: "O cenário não apresenta alerta crítico automático, mas ainda exige validação técnica das premissas." }); } el("assistantList").innerHTML = alerts.map(renderAssistantItem).join(""); el("assistantDiagnosticList").innerHTML = diagnostic.map(renderAssistantItem).join(""); el("assistantOpportunities").innerHTML = opportunities.map(renderAssistantItem).join(""); el("assistantValidations").innerHTML = validations.map(renderAssistantItem).join(""); } function renderAssistantItem(item) { return ` <div class="assistant-item"> <strong>${item.title}:</strong> ${item.text} </div> `; } function updateInitializationSummary() {
+            const selected = state.initScenario === "personalizado"
+                ? calculate(getInputs(), "Personalizado")
+                : scenarioResults(state.initScenario || "base");
+
+            setText("initIndex", `${selected.indice}/100`);
+            setText("initAnnualSaving", formatCurrency(selected.economiaAnual, true));
+            setText("initCo2", `${formatNumber(selected.co2EvitadoTonAno)} t/ano`);
+            setText("initPayback", formatYears(selected.payback));
+            setText("initRisk", selected.mainRisk.label.replace("Risco ", ""));
+
+            document.querySelectorAll(".startup-scenario-btn").forEach((button) => {
+                button.classList.toggle("active", button.dataset.initScenario === state.initScenario);
+            });
+
+            document.querySelectorAll(".quick-start-card").forEach((button) => {
+                button.classList.toggle("active", button.dataset.initTarget === state.initTarget);
+            });
+        }
+
+        function startInitializedAnalysis() {
+            if (state.initScenario && state.initScenario !== "personalizado") {
+                applyScenario(state.initScenario);
+            } else {
+                state.scenario = "personalizado";
+                recalculate();
+            }
+
+            showModule(state.initTarget || "executive");
+        }
+
+        function updatePaybackComparisonTable() {
+            const target = el("paybackComparisonTable");
+
+            if (!target) {
+                return;
+            }
+
+            const keys = ["conservador", "base", "otimista"];
+
+            target.innerHTML = keys.map((key) => {
+                const result = scenarioResults(key);
+                const caution = getPaybackCaution(result);
+
+                return `
+                    <tr>
+                        <td>${result.scenarioLabel}</td>
+                        <td>${formatYears(result.payback)}</td>
+                        <td>${caution.label}</td>
+                        <td>${formatCurrency(result.economiaAnual, true)}</td>
+                        <td>${formatPercent(result.input.migracaoFerroviaria)}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function updateScenarioCards() { const keys = ["conservador", "base", "otimista"]; el("scenarioCards").innerHTML = keys.map((key) => { const result = scenarioResults(key); return ` <div class="card"> <div class="card-title"> <div> <h3>${scenarios[key].label}</h3> <p>${scenarios[key].description}</p> </div> <div class="card-icon"><i class="fa-solid fa-layer-group"></i></div> </div> <div class="result-row"><span>Migração ferroviária</span><strong>${formatPercent(result.input.migracaoFerroviaria)}</strong></div> <div class="result-row"><span>Economia Anual</span><strong>${formatCurrency(result.economiaAnual, true)}</strong></div> <div class="result-row"><span>CO₂ Evitado anual</span><strong>${formatNumber(result.co2EvitadoTonAno)} t</strong></div> <div class="result-row"><span>Payback</span><strong>${formatYears(result.payback)}</strong></div> <div class="result-row"><span>Risco médio</span><strong>${riskLabel(Math.round(result.riskAverage))}</strong></div> <div class="result-row"><span>Índice</span><strong>${result.indice}/100</strong></div> <button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="applyScenario('${key}'); showModule('simulator');"> Aplicar cenário </button> </div> `; }).join(""); } function updateScenarioComparisonTable() { const keys = ["conservador", "base", "otimista"]; const target = el("scenarioComparisonTable"); if (!target) { return; } target.innerHTML = keys.map((key) => { const result = scenarioResults(key); return ` <tr> <td>${result.scenarioLabel}</td> <td>${formatPercent(result.input.migracaoFerroviaria)}</td> <td>${formatCurrency(result.economiaAnual, true)}</td> <td>${formatNumber(result.co2EvitadoTonAno)} t</td> <td>${formatYears(result.payback)}</td> <td>${result.indice}/100</td> </tr> `; }).join(""); } function populateStaticContent() { el("cityCards").innerHTML = mapPoints.map((point) => ` <div class="city-card"> <strong>${point.name}</strong> <span>${point.role}</span> </div> `).join(""); el("modalTableBody").innerHTML = modalRows.map((row) => ` <tr> <td>${row.criterio}</td> <td>${row.rodoviario}</td> <td>${row.ferroviario}</td> <td>${row.intermodal}</td> <td>${row.vianexo}</td> </tr> `).join(""); el("timelineList").innerHTML = timelineItems.map((item, index) => ` <div class="timeline-item"> <div class="timeline-index">${index + 1}</div> <div> <h4>${item.title}</h4> <p>${item.text}</p> </div> </div> `).join(""); el("formulaGrid").innerHTML = formulas.map((item) => ` <div class="formula-card"> <strong>${item[0]}</strong> <code>${item[1]}</code> </div> `).join(""); el("sourceTable").innerHTML = sources.map((source) => ` <tr> <td>${source[0]}</td> <td>${source[1]}</td> <td>${source[2]}</td> </tr> `).join(""); } /* ==================== GRÁFICOS ==================== */ function palette() { return { primary: "rgba(99, 214, 170, 0.78)", primarySoft: "rgba(99, 214, 170, 0.18)", gold: "rgba(217, 180, 107, 0.82)", goldSoft: "rgba(217, 180, 107, 0.18)", info: "rgba(108, 168, 217, 0.78)", warning: "rgba(230, 180, 80, 0.82)", danger: "rgba(216, 107, 107, 0.78)", grid: "rgba(255, 255, 255, 0.075)", text: "#A9BBBD" }; } function destroyChart(key) { if (state.charts[key]) { state.charts[key].destroy(); state.charts[key] = null; } } function chartOptions(maxY) { const colors = palette(); const options = { responsive: true, maintainAspectRatio: false, animation: { duration: 450 }, layout: { padding: { top: 8, right: 12, bottom: 8, left: 8 } }, plugins: { legend: { position: "bottom", labels: { color: colors.text, usePointStyle: true, boxWidth: 8, padding: 18, font: { size: 11, weight: "600" } } }, tooltip: { backgroundColor: "#0E1A1F", borderColor: "rgba(255,255,255,0.16)", borderWidth: 1, titleColor: "#EDF8F6", bodyColor: "#A9BBBD", padding: 12 } }, scales: { x: { ticks: { color: colors.text, maxRotation: 0, minRotation: 0, autoSkip: false, font: { size: 11 } }, grid: { color: colors.grid } }, y: { ticks: { color: colors.text, font: { size: 11 }, callback: function(value) { return Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 0 }); } }, grid: { color: colors.grid }, beginAtZero: true } } }; if (maxY) { options.scales.y.max = maxY; } return options; } function updateActiveCharts() { if (typeof Chart === "undefined" || !state.results) { return; } const active = state.activeModule; if (active === "modals") { updateModalScoreChart(); } if (active === "scenarios") { updateScenarioSavingChart(); updateScenarioCo2Chart(); } if (active === "investments") { updatePaybackChart(); } if (active === "economic") { updateCostComparisonChart(state.results); updateAccumulatedSavingChart(state.results); } if (active === "environment") { updateEmissionsByModalChart(state.results); updateCo2ScenarioChart(); updateCo2AccumulatedChart(state.results); } if (active === "risks") { updateRiskChart(state.results); } if (active === "timeline") { updateTimelineChart(); } } function updateModalScoreChart() { if (!el("modalScoreChart")) { return; } const colors = palette(); destroyChart("modalScoreChart"); state.charts.modalScoreChart = new Chart(el("modalScoreChart"), { type: "bar", data: { labels: modalScores.labels, datasets: [ { label: "Rodoviário", data: modalScores.rodoviario, backgroundColor: colors.info, borderRadius: 8, borderWidth: 0 }, { label: "Ferroviário", data: modalScores.ferroviario, backgroundColor: colors.primary, borderRadius: 8, borderWidth: 0 }, { label: "Intermodal", data: modalScores.intermodal, backgroundColor: colors.gold, borderRadius: 8, borderWidth: 0 }, { label: "ViaNexo", data: modalScores.vianexo, backgroundColor: colors.warning, borderRadius: 8, borderWidth: 0 } ] }, options: chartOptions(100) }); } function updateScenarioSavingChart() { if (!el("scenarioSavingChart")) { return; } const colors = palette(); destroyChart("scenarioSavingChart"); state.charts.scenarioSavingChart = new Chart(el("scenarioSavingChart"), { type: "bar", data: { labels: ["Conservador", "Base", "Otimista"], datasets: [{ label: "R$ milhões/ano", data: [ scenarioResults("conservador").economiaAnual / 1000000, scenarioResults("base").economiaAnual / 1000000, scenarioResults("otimista").economiaAnual / 1000000 ], backgroundColor: [colors.warning, colors.primary, colors.gold], borderRadius: 10, borderWidth: 0 }] }, options: chartOptions() }); } function updateScenarioCo2Chart() { if (!el("scenarioCo2Chart")) { return; } const colors = palette(); destroyChart("scenarioCo2Chart"); state.charts.scenarioCo2Chart = new Chart(el("scenarioCo2Chart"), { type: "bar", data: { labels: ["Conservador", "Base", "Otimista"], datasets: [{ label: "t CO₂/ano", data: [ scenarioResults("conservador").co2EvitadoTonAno, scenarioResults("base").co2EvitadoTonAno, scenarioResults("otimista").co2EvitadoTonAno ], backgroundColor: [colors.warning, colors.primary, colors.gold], borderRadius: 10, borderWidth: 0 }] }, options: chartOptions() }); } function updatePaybackChart() {
+            if (!el("paybackChart")) {
+                return;
+            }
+
+            const colors = palette();
+            destroyChart("paybackChart");
+
+            const scenarioKeys = ["conservador", "base", "otimista"];
+            const scenarioData = scenarioKeys.map((key) => scenarioResults(key));
+
+            state.charts.paybackChart = new Chart(el("paybackChart"), {
+                type: "bar",
+                data: {
+                    labels: ["Conservador", "Base", "Otimista"],
+                    datasets: [{
+                        label: "Payback simples estimado (anos)",
+                        data: scenarioData.map((result) => result.payback),
+                        backgroundColor: [colors.warning, colors.primary, colors.gold],
+                        borderRadius: 10,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    ...chartOptions(),
+                    plugins: {
+                        ...chartOptions().plugins,
+                        tooltip: {
+                            backgroundColor: "#0E1A1F",
+                            borderColor: "rgba(255,255,255,0.16)",
+                            borderWidth: 1,
+                            titleColor: "#EDF8F6",
+                            bodyColor: "#A9BBBD",
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const result = scenarioData[context.dataIndex];
+                                    return `Payback simples: ${formatYears(result.payback)} | ${getPaybackCaution(result).label}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCostComparisonChart(results) { if (!el("costComparisonChart")) { return; } const colors = palette(); destroyChart("costComparisonChart"); state.charts.costComparisonChart = new Chart(el("costComparisonChart"), { type: "bar", data: { labels: ["Rodoviário", "Ferroviário", "Economia"], datasets: [{ label: "R$ milhões/mês", data: [ results.custoRodoviarioTotal / 1000000, results.custoFerroviarioTotal / 1000000, results.economiaMensal / 1000000 ], backgroundColor: [colors.danger, colors.primary, colors.gold], borderRadius: 10, borderWidth: 0 }] }, options: chartOptions() }); } function updateAccumulatedSavingChart(results) { if (!el("accumulatedSavingChart")) { return; } const colors = palette(); const projection = buildProjection(results.economiaAnual / 1000000, results.input.horizonteProjecao, results.input.crescimentoDemanda); destroyChart("accumulatedSavingChart"); state.charts.accumulatedSavingChart = new Chart(el("accumulatedSavingChart"), { type: "line", data: { labels: projection.map((item) => item.year), datasets: [{ label: "R$ milhões acumulados", data: projection.map((item) => item.value), borderColor: colors.primary, backgroundColor: colors.primarySoft, tension: 0.34, fill: true, pointRadius: 2, borderWidth: 3 }] }, options: chartOptions() }); } function updateEmissionsByModalChart(results) { if (!el("emissionsByModalChart")) { return; } const colors = palette(); destroyChart("emissionsByModalChart"); state.charts.emissionsByModalChart = new Chart(el("emissionsByModalChart"), { type: "bar", data: { labels: ["Rodoviário", "Ferroviário", "CO₂ Evitado"], datasets: [{ label: "t CO₂/mês", data: [ results.emissaoRodoviariaTon, results.emissaoFerroviariaTon, results.co2EvitadoTonMes ], backgroundColor: [colors.danger, colors.primary, colors.gold], borderRadius: 10, borderWidth: 0 }] }, options: chartOptions() }); } function updateCo2ScenarioChart() { if (!el("co2ScenarioChart")) { return; } const colors = palette(); destroyChart("co2ScenarioChart"); state.charts.co2ScenarioChart = new Chart(el("co2ScenarioChart"), { type: "bar", data: { labels: ["Conservador", "Base", "Otimista"], datasets: [{ label: "t CO₂/ano", data: [ scenarioResults("conservador").co2EvitadoTonAno, scenarioResults("base").co2EvitadoTonAno, scenarioResults("otimista").co2EvitadoTonAno ], backgroundColor: [colors.warning, colors.primary, colors.gold], borderRadius: 10, borderWidth: 0 }] }, options: chartOptions() }); } function updateCo2AccumulatedChart(results) { if (!el("co2AccumulatedChart")) { return; } const colors = palette(); const projection = buildProjection(results.co2EvitadoTonAno, results.input.horizonteProjecao, results.input.crescimentoDemanda); destroyChart("co2AccumulatedChart"); state.charts.co2AccumulatedChart = new Chart(el("co2AccumulatedChart"), { type: "line", data: { labels: projection.map((item) => item.year), datasets: [{ label: "t CO₂ acumuladas", data: projection.map((item) => item.value), borderColor: colors.gold, backgroundColor: colors.goldSoft, tension: 0.34, fill: true, pointRadius: 2, borderWidth: 3 }] }, options: chartOptions() }); } function updateRiskChart(results) { if (!el("riskChart")) { return; } const colors = palette(); destroyChart("riskChart"); state.charts.riskChart = new Chart(el("riskChart"), { type: "bar", data: { labels: results.riskList.map((risk) => risk.label .replace("Risco ", "") .replace(" com terminais e malha", "") .replace("de integração", "Integração")), datasets: [{ label: "Nível de risco", data: results.riskList.map((risk) => risk.level), backgroundColor: results.riskList.map((risk) => { if (risk.level <= 1) { return colors.primary; } if (risk.level === 2) { return colors.warning; } return colors.danger; }), borderRadius: 10, borderWidth: 0 }] }, options: chartOptions(4) }); } function updateTimelineChart() { if (!el("timelineChart")) { return; } const colors = palette(); destroyChart("timelineChart"); state.charts.timelineChart = new Chart(el("timelineChart"), { type: "bar", data: { labels: timelineItems.map((_, index) => `Etapa ${index + 1}`), datasets: [{ label: "Maturidade conceitual", data: [20, 32, 44, 54, 66, 74, 82, 90, 100], backgroundColor: colors.primary, borderRadius: 10, borderWidth: 0 }] }, options: chartOptions(100) }); } /* ==================== MAPA ==================== */ function initMap() { if (typeof L === "undefined" || state.map || !el("map")) { return; } state.map = L.map("map", { scrollWheelZoom: true }).setView([-23.1857, -46.8978], 10); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "Base cartográfica: OpenStreetMap | Representação acadêmica simplificada" }).addTo(state.map); mapPoints.forEach((point) => { const isMain = point.name === "Jundiaí"; L.circleMarker([point.lat, point.lng], { radius: isMain ? 10 : 7, color: isMain ? "#D9B46B" : "#63D6AA", fillColor: isMain ? "#D9B46B" : "#63D6AA", fillOpacity: 0.86, weight: 2 }) .addTo(state.map) .bindPopup(`<strong>${point.name}</strong><br>${point.type}<br>${point.role}`); }); const railLine = [ [-23.4079, -46.7523], [-23.3000, -46.8100], [-23.2114, -46.8283], [-23.1857, -46.8978], [-23.0864, -46.9506], [-22.9056, -47.0608] ]; const roadLine = [ [-23.4079, -46.7523], [-23.3150, -46.8150], [-23.1857, -46.8978], [-23.0864, -46.9506], [-22.9056, -47.0608] ]; const roadLineSecondary = [ [-23.3200, -46.7400], [-23.2064, -46.7849], [-23.1857, -46.8978], [-23.1000, -46.9900] ]; L.polyline(railLine, { color: "#D9B46B", weight: 5, opacity: 0.86 }) .addTo(state.map) .bindPopup("Eixo ferroviário analisado: representação acadêmica simplificada."); L.polyline(roadLine, { color: "#6CA8D9", weight: 3, opacity: 0.74, dashArray: "8,8" }) .addTo(state.map) .bindPopup("Rodovia estratégica regional: representação simplificada."); L.polyline(roadLineSecondary, { color: "#6CA8D9", weight: 3, opacity: 0.54, dashArray: "6,10" }) .addTo(state.map) .bindPopup("Conexão rodoviária complementar simplificada."); L.circle([-23.1857, -46.8978], { radius: 30000, color: "#E6B450", fillColor: "#E6B450", fillOpacity: 0.08, weight: 2 }) .addTo(state.map) .bindPopup("Área de influência regional estimada para visualização acadêmica."); setTimeout(() => { state.map.invalidateSize(); }, 300); } /* ==================== RELATÓRIO ==================== */ function generateReportFromSelection() { const selectedResult = getReportResult(); const compare = state.reportMode === "compare"; generateReport(selectedResult, compare); } function generateScenarioComparisonHtml() { const keys = ["conservador", "base", "otimista"]; const rows = keys.map((key) => { const result = scenarioResults(key); return ` <tr> <td>${result.scenarioLabel}</td> <td>${formatPercent(result.input.migracaoFerroviaria)}</td> <td>${formatCurrency(result.economiaAnual)}</td> <td>${formatNumber(result.co2EvitadoTonAno)} t</td> <td>${formatYears(result.payback)}</td> <td>${result.indice}/100</td> <td>${result.recommendation}</td> </tr> `; }).join(""); return ` <h4>9. Comparação resumida entre cenários</h4> <div class="table-wrap"> <table> <thead> <tr> <th>Cenário</th> <th>Migração</th> <th>Economia Anual</th> <th>CO₂ Evitado anual</th> <th>Payback</th> <th>Índice</th> <th>Recomendação</th> </tr> </thead> <tbody>${rows}</tbody> </table> </div> `; } function generateReport(results = state.results, includeComparison = false) { if (!results) { return; } const highRisks = results.riskList.filter((risk) => risk.level >= 3); const riskText = highRisks.length > 0 ? highRisks.map((risk) => `${risk.label} (${riskLabel(risk.level)})`).join(", ") : "Não há riscos em nível alto ou crítico nas premissas atuais."; const paybackCaution = getPaybackCaution(results); const comparisonHtml = includeComparison ? generateScenarioComparisonHtml() : ""; el("reportPaper").innerHTML = ` <h3>Relatório Executivo — ViaNexo</h3> <p><strong>TCC:</strong> A ferrovia no município de Jundiaí e seus impactos para a logística no transporte de cargas.</p> <p><strong>Natureza:</strong> Protótipo acadêmico de apoio à decisão para análise de cenários logísticos, econômicos, ambientais, operacionais e territoriais.</p> <div class="report-warning"> <strong>Aviso metodológico:</strong> este relatório é gerado a partir de premissas simuladas e editáveis e não substitui estudo técnico oficial da MRS, engenharia, demanda, licenciamento ou concessão. </div> <div class="report-meta"> <div> <span>Cenário selecionado</span> <strong>${results.scenarioLabel}</strong> </div> <div> <span>Índice ViaNexo</span> <strong>${results.indice}/100</strong> </div> <div> <span>Classificação</span> <strong>${results.classification}</strong> </div> <div> <span>Payback Simples</span> <strong>${formatYears(results.payback)}</strong> </div> </div> <h4>1. Premissas utilizadas</h4> <ul> <li>Volume mensal de carga: <strong>${formatNumber(results.input.volumeMensal)} toneladas</strong>.</li> <li>Distância média transportada: <strong>${formatNumber(results.input.distanciaMedia)} km</strong>.</li> <li>Percentual de migração ferroviária: <strong>${formatPercent(results.input.migracaoFerroviaria)}</strong>.</li> <li>Custo rodoviário por t.km: <strong>${formatCurrency(results.input.custoRodoviario)}</strong>.</li> <li>Custo ferroviário por t.km: <strong>${formatCurrency(results.input.custoFerroviario)}</strong>.</li> <li>Investimento estimado: <strong>${formatCurrency(results.input.investimentoEstimado)}</strong>.</li> <li>Horizonte de projeção: <strong>${results.input.horizonteProjecao}</strong>.</li> <li>Crescimento anual da demanda: <strong>${formatPercent(results.input.crescimentoDemanda)}</strong>.</li> </ul> <h4>2. Indicadores principais</h4> <ul> <li>Índice ViaNexo: <strong>${results.indice}/100</strong>.</li> <li>Classificação: <strong>${results.classification}</strong>.</li> <li>Recomendação: <strong>${results.recommendation}</strong>.</li> <li>Grau de cautela financeira: <strong>${paybackCaution.label}</strong>.</li> <li>Risco predominante: <strong>${results.mainRisk.label}</strong>.</li> </ul> <h4>3. Resultados econômicos</h4> <ul> <li>Carga migrada estimada: <strong>${formatNumber(results.cargaMigrada)} toneladas/mês</strong>.</li> <li>Custo rodoviário mensal estimado: <strong>${formatCurrency(results.custoRodoviarioTotal)}</strong>.</li> <li>Custo ferroviário mensal estimado: <strong>${formatCurrency(results.custoFerroviarioTotal)}</strong>.</li> <li>Economia mensal estimada: <strong>${formatCurrency(results.economiaMensal)}</strong>.</li> <li>Economia Anual estimada: <strong>${formatCurrency(results.economiaAnual)}</strong>.</li> <li>Payback simples operacional: <strong>${formatYears(results.payback)}</strong> — ${paybackCaution.label}.</li> <li>Economia acumulada até ${results.input.horizonteProjecao}: <strong>${formatCurrency(results.economiaAcumulada)}</strong>.</li> </ul> <h4>4. Resultados ambientais</h4> <ul> <li>Emissão rodoviária estimada: <strong>${formatNumber(results.emissaoRodoviariaTon)} t CO₂/mês</strong>.</li> <li>Emissão ferroviária estimada: <strong>${formatNumber(results.emissaoFerroviariaTon)} t CO₂/mês</strong>.</li> <li>CO₂ Evitado por mês: <strong>${formatNumber(results.co2EvitadoTonMes)} toneladas</strong>.</li> <li>CO₂ Evitado por ano: <strong>${formatNumber(results.co2EvitadoTonAno)} toneladas</strong>.</li> <li>CO₂ Evitado acumulado até ${results.input.horizonteProjecao}: <strong>${formatNumber(results.co2Acumulado)} toneladas</strong>.</li> </ul> <h4>5. Resultados operacionais</h4> <ul> <li>Redução percentual de tempo estimada: <strong>${formatPercent(results.reducaoTempo)}</strong>.</li> <li>Competitividade regional simulada: <strong>${results.competitiveness}</strong>.</li> <li>Cenário selecionado: <strong>${results.scenarioLabel}</strong>.</li> </ul> <h4>6. Riscos identificados</h4> <p>${riskText}</p> <p>O risco predominante do cenário selecionado é <strong>${results.mainRisk.label}</strong>, classificado como <strong>${riskLabel(results.mainRisk.level)}</strong>.</p> <h4>7. Recomendação final</h4> <p><strong>${results.recommendation}.</strong> O cenário deve ser interpretado como simulação acadêmica, destacando que a atratividade depende da validação das premissas de demanda, investimento, integração operacional, custos e impactos ambientais.</p> <h4>8. Limitações e premissas</h4> <ul> <li>Os dados utilizados são premissas simuladas ou estimadas, salvo substituição futura por fonte oficial validada.</li> <li>Os fatores de emissão são parâmetros editáveis e não devem ser apresentados como dados oficiais sem referência técnica.</li> <li>O mapa regional é uma representação acadêmica simplificada e não substitui projeto executivo, traçado oficial ou estudo de engenharia.</li> <li>O cálculo de payback simples operacional considera a economia operacional simulada e não inclui todos os custos financeiros, tributários, ambientais, regulatórios ou de implantação.</li> <li>O Índice ViaNexo é um índice autoral acadêmico para comparação de cenários dentro do protótipo.</li> </ul> ${comparisonHtml} <h4>Observação acadêmica</h4> <p>Este sistema é um protótipo acadêmico de apoio à decisão. Os resultados apresentados dependem das premissas inseridas e não substituem estudos técnicos oficiais de engenharia, concessão, demanda, licenciamento ou viabilidade econômica.</p> `; } /* ==================== LOCALSTORAGE ==================== */ function saveLastToStorage() { const payload = { scenario: state.scenario, inputs: getInputs(), reportScenario: state.reportScenario, reportMode: state.reportMode, initTarget: state.initTarget, initScenario: state.initScenario, savedAt: new Date().toISOString() }; localStorage.setItem("vianexo_last_simulation", JSON.stringify(payload)); } function saveSimulation() { const payload = { scenario: state.scenario, inputs: getInputs(), results: { indice: state.results.indice, classification: state.results.classification, economiaAnual: state.results.economiaAnual, co2EvitadoTonAno: state.results.co2EvitadoTonAno, payback: state.results.payback }, savedAt: new Date().toISOString() }; localStorage.setItem("vianexo_saved_simulation", JSON.stringify(payload)); alert("Simulação salva no navegador com sucesso."); } function loadFromStorage() { const saved = localStorage.getItem("vianexo_last_simulation"); if (!saved) { return false; } try { const parsed = JSON.parse(saved); if (!parsed.inputs) { return false; } inputIds.forEach((id) => { if (parsed.inputs[id] !== undefined && el(id)) { el(id).value = parsed.inputs[id]; } }); state.scenario = parsed.scenario || "base"; state.reportScenario = parsed.reportScenario || "base"; state.reportMode = parsed.reportMode || "single"; state.initTarget = parsed.initTarget || "executive"; state.initScenario = parsed.initScenario || state.scenario || "base"; if (el("reportScenarioSelect")) { el("reportScenarioSelect").value = state.reportScenario; } document.querySelectorAll(".scenario-btn").forEach((button) => { button.classList.toggle("active", button.dataset.scenario === state.scenario); }); updateReportModeButtons(); return true; } catch (error) { return false; } } /* ==================== EVENTOS ==================== */ function applyScenario(key) { if (key !== "personalizado") { const scenario = scenarios[key]; inputIds.forEach((id) => { if (scenario[id] !== undefined && el(id)) { el(id).value = scenario[id]; } }); } state.scenario = key; document.querySelectorAll(".scenario-btn").forEach((button) => { button.classList.toggle("active", button.dataset.scenario === key); }); recalculate(); } function updateReportModeButtons() { const single = state.reportMode === "single"; el("reportSingleBtn").classList.toggle("active", single); el("reportCompareBtn").classList.toggle("active", !single); } function handleTopbarAction() { const type = el("topbarActionBtn").dataset.actionType; if (type === "start") { startInitializedAnalysis(); return; } if (type === "report") { showModule("report"); return; } if (type === "compareReport") { state.reportMode = "compare"; updateReportModeButtons(); showModule("report"); return; } if (type === "print") { generateReportFromSelection(); window.print(); return; } if (type === "map") { initMap(); setTimeout(() => { if (state.map) { state.map.invalidateSize(); } }, 250); return; } if (type === "charts") { updateActiveCharts(); return; } recalculate(); } function bindEvents() { document.querySelectorAll("[data-enter-app]").forEach((button) => { button.addEventListener("click", () => { enterApp(button.dataset.enterApp); }); }); document.querySelectorAll("[data-open-module]").forEach((button) => { button.addEventListener("click", () => { enterApp(button.dataset.openModule); }); }); document.querySelectorAll(".module-btn").forEach((button) => { button.addEventListener("click", () => { showModule(button.dataset.module); }); }); document.querySelectorAll(".quick-start-card").forEach((button) => { button.addEventListener("click", () => { state.initTarget = button.dataset.initTarget || "executive"; updateInitializationSummary(); }); }); document.querySelectorAll(".startup-scenario-btn").forEach((button) => { button.addEventListener("click", () => { state.initScenario = button.dataset.initScenario || "base"; updateInitializationSummary(); }); }); document.querySelectorAll("[data-module-shortcut]").forEach((button) => { button.addEventListener("click", () => { showModule(button.dataset.moduleShortcut); }); }); document.querySelectorAll(".scenario-btn").forEach((button) => { button.addEventListener("click", () => { applyScenario(button.dataset.scenario); }); }); inputIds.forEach((id) => { const target = el(id); if (target) { target.addEventListener("input", () => { if (state.scenario !== "personalizado") { state.scenario = "personalizado"; document.querySelectorAll(".scenario-btn").forEach((button) => { button.classList.toggle("active", button.dataset.scenario === "personalizado"); }); } recalculate(); }); } }); el("backHomeBtn").addEventListener("click", backHome); el("initBackHomeBtn").addEventListener("click", backHome); el("startAnalysisBtn").addEventListener("click", startInitializedAnalysis); el("menuToggle").addEventListener("click", () => { const isOpen = el("sidebar").classList.contains("open"); if (isOpen) { closeMobileSidebar(); } else { openMobileSidebar(); } }); el("sidebarOverlay").addEventListener("click", closeMobileSidebar); el("sidebarCollapseBtn").addEventListener("click", toggleSidebarCollapsed); el("recalculateBtn").addEventListener("click", recalculate); el("resetBtn").addEventListener("click", () => applyScenario("base")); el("saveBtn").addEventListener("click", saveSimulation); el("saveTopBtn").addEventListener("click", saveSimulation); el("topbarActionBtn").addEventListener("click", handleTopbarAction); el("reportScenarioSelect").addEventListener("change", (event) => { state.reportScenario = event.target.value; generateReportFromSelection(); saveLastToStorage(); }); el("reportSingleBtn").addEventListener("click", () => { state.reportMode = "single"; updateReportModeButtons(); generateReportFromSelection(); saveLastToStorage(); }); el("reportCompareBtn").addEventListener("click", () => { state.reportMode = "compare"; updateReportModeButtons(); generateReportFromSelection(); saveLastToStorage(); }); el("generateReportBtn").addEventListener("click", () => { generateReportFromSelection(); showModule("report"); }); el("printReportBtn").addEventListener("click", () => { generateReportFromSelection(); window.print(); }); window.addEventListener("resize", () => { if (state.map) { state.map.invalidateSize(); } updateActiveCharts(); if (window.innerWidth > 980) { closeMobileSidebar(); } }); document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeMobileSidebar(); } }); } /* ==================== INICIALIZAÇÃO ==================== */ function init() { populateStaticContent(); bindEvents(); loadSidebarPreference(); const loaded = loadFromStorage(); if (!loaded) { applyScenario("base"); } else { recalculate(); } updateScenarioCards(); updateScenarioComparisonTable(); generateReportFromSelection(); updateInitializationSummary(); updatePaybackComparisonTable(); updateTopbar("initialization"); setTimeout(() => { if (state.map) { state.map.invalidateSize(); } }, 400); } document.addEventListener("DOMContentLoaded", init); </script> </body> </html>
